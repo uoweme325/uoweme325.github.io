@@ -20,6 +20,9 @@ const detailTrigger = document.querySelector('.detail-trigger[popovertarget="wor
 const balancePopover = document.querySelector('#balance-detail-popover');
 const balanceTrigger = document.querySelector('.balance-trigger');
 const quotaCycleBtn = document.querySelector('#quota-cycle-btn');
+const claudeQuotaPreview = document.querySelector('#claude-quota-preview');
+const claudeWindowSwitch = document.querySelector('#claude-window-switch');
+const claudeQuotaStamp = claudeQuotaPreview?.querySelector('.claude-quota-stamp');
 const detailPopoverBanner = document.querySelector('#detail-popover-banner');
 const detailPopoverBody = document.querySelector('#detail-popover-body');
 
@@ -225,6 +228,10 @@ function updatePreviewPanels(role, name) {
   featurePreviews.dataset.character = role;
   featurePreviews.dataset.stampStyle = stampStyle;
   featurePreviews.dataset.quotaState = quotaState;
+  if (claudeQuotaStamp) {
+    const stampUrl = `/assets/agentpet-2.0.0/stamps/${stampStyle}/${role}.png`;
+    if (claudeQuotaStamp.getAttribute('src') !== stampUrl) claudeQuotaStamp.src = stampUrl;
+  }
   if (compatTicket) {
     compatTicket.dataset.character = role;
   }
@@ -471,6 +478,18 @@ if (quotaCycleBtn) {
 
 for (const input of [...stampInputs, ...quotaInputs]) {
   input.addEventListener('change', handleBubbleVariantChange);
+}
+
+if (claudeWindowSwitch && claudeQuotaPreview) {
+  const views = claudeQuotaPreview.querySelectorAll('[data-claude-view]');
+  const selectClaudeView = () => {
+    const { value } = claudeWindowSwitch.querySelector('input:checked');
+    claudeQuotaPreview.dataset.claudeWindow = value;
+    for (const view of views) view.toggleAttribute('hidden', view.dataset.claudeView !== value);
+  };
+  selectClaudeView();
+  claudeWindowSwitch.addEventListener('change', selectClaudeView);
+  claudeWindowSwitch.hidden = false;
 }
 
 const schedulePreload = window.requestIdleCallback || (cb => window.setTimeout(cb, 500));

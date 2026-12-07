@@ -1189,6 +1189,167 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
 
 .feature-demo { position: relative; min-height: 0; align-self: center; aspect-ratio: 1.72; border-radius: .9rem; padding: .6rem .5rem; background: radial-gradient(ellipse, var(--panel-track, #f3e7db), transparent 78%); }
 .feature-demo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* Claude's two account layouts use the desktop proportions and character palette. */
+#panel-examples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 37em) {
+  #panel-examples { grid-template-columns: 1fr; }
+}
+@media (min-width: 84em) {
+  #panel-examples { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.features[data-character="claude"] { --claude-ring-secondary: #f39b52; }
+.features[data-character="dragon"] { --claude-ring-secondary: #9c94d6; }
+.features[data-character="gemini"] { --claude-ring-secondary: #a496fa; }
+.features[data-character="deepseek"] { --claude-ring-secondary: #6ca8eb; }
+.features[data-character="zcode"] { --claude-ring-secondary: #7c94d8; }
+
+.claude-quota-stage { min-block-size: 10rem; padding-block-end: 1.48rem; }
+.claude-quota-card {
+  position: relative;
+  box-sizing: border-box;
+  inline-size: min(100%, 16.5rem);
+  border: 2px solid var(--panel-border);
+  border-radius: 1.125rem;
+  background: var(--bubble-base);
+  color: var(--bubble-body);
+  box-shadow: 0 .25rem .75rem var(--panel-shadow);
+  font: 400 .75rem/1.25 "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+}
+.features[data-character="claude"] .claude-quota-card {
+  --bubble-base: #fffbf7;
+  --bubble-banner-start: #fff1e4;
+  --panel-border: #f39b52;
+  --panel-accent: #c24800;
+  --panel-bar: #e06b22;
+  --panel-track: #fbecde;
+  --panel-muted: #745949;
+  --panel-badge: #fff5ec;
+}
+.claude-quota-card::before {
+  content: "";
+  position: absolute;
+  inset: .75rem auto .75rem 0;
+  inline-size: .25rem;
+  border-radius: 0 .2rem .2rem 0;
+  background: var(--panel-bar);
+}
+.claude-quota-card::after,
+.claude-quota-head::after {
+  content: "";
+  position: absolute;
+  border: 1.5px solid var(--panel-border);
+  border-radius: 999px;
+  background: var(--bubble-base);
+}
+.claude-quota-card::after { inset: calc(100% + .33rem) 20% auto auto; inline-size: .85rem; block-size: .48rem; }
+.claude-quota-head::after { inset: calc(100% + 1.03rem) 16% auto auto; inline-size: .52rem; block-size: .29rem; }
+.claude-quota-head {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .28rem .55rem .28rem .76rem;
+  border-radius: .99rem .99rem 0 0;
+  border-bottom: 1px solid var(--bubble-divider);
+  background: linear-gradient(110deg, var(--bubble-banner-start), var(--bubble-base) 85%);
+  color: var(--panel-accent);
+  white-space: nowrap;
+}
+.claude-quota-head img {
+  flex: none;
+  inline-size: .84rem;
+  block-size: .84rem;
+}
+.claude-quota-plan {
+  padding: .05rem .23rem;
+  border-radius: .25rem;
+  background: var(--panel-badge);
+  color: var(--panel-accent);
+  font-size: .59rem;
+  font-weight: 700;
+}
+.claude-quota-updated { margin-inline-start: auto; color: var(--panel-muted); font-size: .56rem; }
+.claude-quota-refresh {
+  display: grid;
+  place-items: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 1px solid var(--bubble-divider);
+  border-radius: .31rem;
+  background: #ffffff88;
+  font-weight: 700;
+}
+.claude-quota-body {
+  display: grid;
+  grid-template-columns: minmax(2.3rem, 4.25rem) minmax(0, 1fr);
+  align-items: center;
+  gap: .46rem;
+  min-block-size: 4.65rem;
+  padding: .2rem .62rem .2rem .65rem;
+}
+.claude-quota-dial { position: relative; aspect-ratio: 1; }
+.claude-quota-dial svg {
+  display: block;
+  inline-size: 100%;
+  fill: none;
+  stroke-width: 5.5;
+  transform: rotate(-90deg);
+}
+.claude-ring-fill { fill: var(--panel-track); opacity: .38; }
+.claude-ring-track { stroke: var(--panel-track); }
+.claude-ring-value { stroke: var(--panel-bar); stroke-linecap: round; }
+.claude-ring-secondary { stroke: var(--claude-ring-secondary); }
+.claude-quota-card img.claude-quota-stamp {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  inline-size: 38%;
+  block-size: 38%;
+  opacity: .78;
+}
+[data-claude-window="weekly"] .claude-quota-card img.claude-quota-stamp { inline-size: 44%; block-size: 44%; }
+.claude-quota-row {
+  display: grid;
+  grid-template-columns: .4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .29rem;
+  padding-block: .23rem;
+}
+.claude-quota-row + .claude-quota-row { border-top: 1px solid var(--bubble-divider); }
+.claude-quota-row small { display: block; font-size: .57rem; color: var(--panel-muted); }
+.claude-quota-dot { inline-size: .4rem; block-size: .4rem; border-radius: 50%; background: var(--panel-bar); }
+.claude-quota-dot.claude-ring-secondary { background: var(--claude-ring-secondary); }
+.claude-quota-percent {
+  color: var(--panel-accent);
+  font: bold 1.02rem/1 Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.claude-quota-weekly-head, .claude-quota-weekly-time { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .14rem; }
+.claude-quota-weekly-head .claude-quota-percent { font-size: 1.4rem; }
+.claude-quota-weekly-time { font-size: .56rem; color: var(--panel-muted); }
+.claude-quota-track {
+  block-size: .34rem;
+  margin-block: .34rem;
+  border-radius: 999px;
+  background: var(--panel-track);
+}
+.claude-quota-track span {
+  display: block;
+  inline-size: 79%;
+  block-size: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--claude-ring-secondary), var(--panel-bar));
+}
+.claude-quota-foot {
+  margin-inline: .7rem;
+  padding-block: .24rem .33rem;
+  border-top: 1px solid var(--bubble-divider);
+  color: var(--panel-subtext);
+  font-size: .6rem;
+  font-weight: 700;
+}
+.claude-quota-card [hidden], #claude-window-switch[hidden] { display: none; }
 .project-art .home-pet-capture { width: auto; height: 94%; max-width: 96%; object-fit: contain; align-self: center; }
 @media (prefers-color-scheme: dark) {
   .feature-demo { background: radial-gradient(ellipse, #ffffff12, transparent 80%); }
