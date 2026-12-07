@@ -1190,12 +1190,45 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
 .feature-demo { position: relative; min-height: 0; align-self: center; aspect-ratio: 1.72; border-radius: .9rem; padding: .6rem .5rem; background: radial-gradient(ellipse, var(--panel-track, #f3e7db), transparent 78%); }
 .feature-demo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
-#panel-examples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#panel-examples {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem 1.25rem;
+}
+#panel-examples > .feature {
+  padding-block: .4rem .95rem;
+  border-color: color-mix(in srgb, var(--line) 67%, var(--glass-edge));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel-track) 18%, var(--surface)), var(--surface) 72%);
+  box-shadow: 0 .25rem 1rem #182b4810;
+}
 #panel-examples .feature-demo {
   inline-size: min(100%, 21rem);
-  min-block-size: 10rem;
-  aspect-ratio: 1.55;
+  min-block-size: 8.5rem;
+  aspect-ratio: 1.68;
   margin-inline: auto;
+  padding-block: .125rem;
+  background: none;
+}
+#panel-examples .claude-quota-stage { padding-block-end: 1.45rem; }
+#panel-examples .feature-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .8rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  padding-block-start: .5rem;
+}
+#panel-examples .feature-heading h3 { margin: 0; font-size: 1.1rem; }
+#panel-examples .feature-heading .feature-action { margin: 0; }
+#panel-examples .feature-heading .detail-trigger { min-block-size: 2rem; }
+#panel-examples > .feature > p { margin-block-start: .3rem; line-height: 1.55; }
+@media (min-width: 64.0625em) {
+  #panel-examples { grid-template-rows: auto auto 1fr; }
+  #panel-examples > .feature {
+    grid-row: span 3;
+    grid-template-rows: auto auto 1fr;
+    grid-template-rows: subgrid;
+  }
 }
 @media (max-width: 44em) {
   #panel-examples { grid-template-columns: 1fr; }
@@ -1211,7 +1244,6 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
 .features[data-character="deepseek"] { --claude-ring-secondary: #6ca8eb; }
 .features[data-character="zcode"] { --claude-ring-secondary: #7c94d8; }
 
-.claude-quota-stage { padding-block-end: 1.48rem; }
 .claude-quota-card {
   position: relative;
   box-sizing: border-box;
