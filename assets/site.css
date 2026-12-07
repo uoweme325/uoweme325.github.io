@@ -1190,26 +1190,32 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
 .feature-demo { position: relative; min-height: 0; align-self: center; aspect-ratio: 1.72; border-radius: .9rem; padding: .6rem .5rem; background: radial-gradient(ellipse, var(--panel-track, #f3e7db), transparent 78%); }
 .feature-demo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
-/* Claude's two account layouts use the desktop proportions and character palette. */
 #panel-examples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 37em) {
+#panel-examples .feature-demo {
+  inline-size: min(100%, 21rem);
+  min-block-size: 10rem;
+  aspect-ratio: 1.55;
+  margin-inline: auto;
+}
+@media (max-width: 44em) {
   #panel-examples { grid-template-columns: 1fr; }
 }
-@media (min-width: 84em) {
-  #panel-examples { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 64em) {
+  #panel-examples > .feature { display: block; }
 }
 
+/* Claude's two account layouts use the desktop proportions and character palette. */
 .features[data-character="claude"] { --claude-ring-secondary: #f39b52; }
 .features[data-character="dragon"] { --claude-ring-secondary: #9c94d6; }
 .features[data-character="gemini"] { --claude-ring-secondary: #a496fa; }
 .features[data-character="deepseek"] { --claude-ring-secondary: #6ca8eb; }
 .features[data-character="zcode"] { --claude-ring-secondary: #7c94d8; }
 
-.claude-quota-stage { min-block-size: 10rem; padding-block-end: 1.48rem; }
+.claude-quota-stage { padding-block-end: 1.48rem; }
 .claude-quota-card {
   position: relative;
   box-sizing: border-box;
-  inline-size: min(100%, 16.5rem);
+  inline-size: 96%;
   border: 2px solid var(--panel-border);
   border-radius: 1.125rem;
   background: var(--bubble-base);
@@ -1282,7 +1288,7 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
 }
 .claude-quota-body {
   display: grid;
-  grid-template-columns: minmax(2.3rem, 4.25rem) minmax(0, 1fr);
+  grid-template-columns: minmax(2.3rem, .9fr) minmax(0, 2.1fr);
   align-items: center;
   gap: .46rem;
   min-block-size: 4.65rem;
