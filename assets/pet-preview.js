@@ -125,22 +125,23 @@ function getPanelSrc(role, panel, stampStyle, quotaState) {
       ? initialScene
       : `/assets/agentpet-1.6.4/${role}-scene.webp?v=provider-icons`;
   }
+  const panelRoot = '/assets/agentpet-2.0.0/panels';
   if (panel === 'work') {
     const suffix = stampStyle === 'lineart' ? '-work-lineart' : '-work';
-    return `/assets/agentpet-1.6.4/${role}${suffix}.webp?v=provider-icons`;
+    return `${panelRoot}/${role}${suffix}.webp`;
   }
   if (panel === 'quota') {
     if (quotaState === 'low') {
-      return `/assets/agentpet-1.6.4/${role}-quota-low.webp?v=quota-themes`;
+      return `${panelRoot}/${role}-quota-low.webp`;
     }
     if (quotaState === 'pro') {
       const suffix = stampStyle === 'lineart' ? '-lineart' : '';
-      return `/assets/agentpet-1.6.4/${role}-quota-pro${suffix}.webp?v=quota-themes`;
+      return `${panelRoot}/${role}-quota-pro${suffix}.webp`;
     }
     const suffix = stampStyle === 'lineart' ? '-quota-lineart' : '-quota';
-    return `/assets/agentpet-1.6.4/${role}${suffix}.webp?v=provider-icons`;
+    return `${panelRoot}/${role}${suffix}.webp`;
   }
-  return `/assets/agentpet-1.6.4/${role}-${panel}.webp?v=quota-themes`;
+  return `${panelRoot}/${role}-${panel}.webp`;
 }
 
 function preloadUrls(urls) {
@@ -495,9 +496,4 @@ if (claudeWindowSwitch && claudeQuotaPreview) {
 const schedulePreload = window.requestIdleCallback || (cb => window.setTimeout(cb, 500));
 schedulePreload(() => {
   preloadRoleAssets(initialCharacter, true);
-  for (const input of choiceInputs) {
-    if (input.value !== initialCharacter) {
-      preloadRoleAssets(input.value, false);
-    }
-  }
 });
