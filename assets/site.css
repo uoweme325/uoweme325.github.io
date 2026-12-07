@@ -346,7 +346,7 @@ h1,h2,h3 { line-height: 1.3; letter-spacing: -.04em; text-wrap: balance; }
 }
 .compat-ticket-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .compat-ticket-part {
   display: flex;
@@ -414,9 +414,6 @@ h1,h2,h3 { line-height: 1.3; letter-spacing: -.04em; text-wrap: balance; }
   font-size: .8125rem;
   color: color-mix(in oklab, var(--panel-subtext, var(--muted)) 72%, var(--ink));
   line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .compat-part-arrow {
   flex: none;
