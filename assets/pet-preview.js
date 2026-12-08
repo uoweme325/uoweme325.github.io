@@ -1,6 +1,5 @@
 const choiceInputs = document.querySelectorAll('.character-input');
 const stampInputs = document.querySelectorAll('input[name="stamp-style"]');
-const quotaInputs = document.querySelectorAll('input[name="quota-state"]');
 const previews = document.querySelectorAll('img[data-panel]');
 const heroPet = document.querySelector('#hero-pet');
 const petScene = document.querySelector('.pet-scene');
@@ -26,19 +25,24 @@ const claudeQuotaStamp = claudeQuotaPreview?.querySelector('.claude-quota-stamp'
 const detailPopoverBanner = document.querySelector('#detail-popover-banner');
 const detailPopoverBody = document.querySelector('#detail-popover-body');
 
-function bindPopoverFallback(popover, trigger, alignRight = false) {
-  if (!popover || !trigger) return;
-  popover.addEventListener('beforetoggle', event => {
+function bindPopoverFallback(popover, trigger, preferAbove = false) {
+  if (!popover || !trigger || CSS.supports('position-area: top span-left')) return;
+  popover.addEventListener('toggle', event => {
     if (event.newState !== 'open') return;
-    if (window.CSS && CSS.supports('position-area: bottom')) return;
     const rect = trigger.getBoundingClientRect();
-    popover.style.top = `${rect.bottom + window.scrollY + 8}px`;
-    const preferredLeft = alignRight ? rect.right + window.scrollX - 320 : rect.left + window.scrollX;
-    popover.style.left = `${Math.max(16, Math.min(preferredLeft, window.innerWidth - 340))}px`;
+    const { width, height } = popover.getBoundingClientRect();
+    const gap = 8;
+    const above = rect.top - height - gap;
+    const below = rect.bottom + gap;
+    const top = (preferAbove || below + height > window.innerHeight) && above >= gap ? above : below;
+    const left = preferAbove ? rect.right - width : rect.left;
+    popover.style.margin = '0';
+    popover.style.top = `${Math.max(gap, Math.min(top, window.innerHeight - height - gap))}px`;
+    popover.style.left = `${Math.max(gap, Math.min(left, window.innerWidth - width - gap))}px`;
   });
 }
-bindPopoverFallback(detailPopover, detailTrigger, false);
-bindPopoverFallback(balancePopover, balanceTrigger, false);
+bindPopoverFallback(detailPopover, detailTrigger, true);
+bindPopoverFallback(balancePopover, balanceTrigger);
 
 const interactiveLight = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -114,21 +118,16 @@ function getSelectedStampStyle() {
   return checked ? checked.value : 'embossed';
 }
 
-function getSelectedQuotaState() {
-  const checked = document.querySelector('input[name="quota-state"]:checked');
-  return checked ? checked.value : 'normal';
-}
-
 function getPanelSrc(role, panel, stampStyle, quotaState) {
   if (panel === 'scene') {
     return role === initialCharacter
       ? initialScene
-      : `/assets/agentpet-1.6.4/${role}-scene.webp?v=provider-icons`;
+      : `/assets/agentpet-2.0.0/scenes/${role}-scene.webp`;
   }
   const panelRoot = '/assets/agentpet-2.0.0/panels';
   if (panel === 'work') {
     const suffix = stampStyle === 'lineart' ? '-work-lineart' : '-work';
-    return `${panelRoot}/${role}${suffix}.webp`;
+    return `${panelRoot}/${role}${suffix}.webp?v=claude-code`;
   }
   if (panel === 'quota') {
     if (quotaState === 'low') {
@@ -215,7 +214,7 @@ function playPreviewSound(file) {
 
 function updatePreviewPanels(role, name) {
   const stampStyle = getSelectedStampStyle();
-  const quotaState = getSelectedQuotaState();
+  const quotaState = featurePreviews.dataset.quotaState;
   for (const preview of previews) {
     preview.src = getPanelSrc(role, preview.dataset.panel, stampStyle, quotaState);
     if (preview.dataset.panel === 'quota') {
@@ -228,7 +227,6 @@ function updatePreviewPanels(role, name) {
   }
   featurePreviews.dataset.character = role;
   featurePreviews.dataset.stampStyle = stampStyle;
-  featurePreviews.dataset.quotaState = quotaState;
   if (claudeQuotaStamp) {
     const stampUrl = `/assets/agentpet-2.0.0/stamps/${stampStyle}/${role}.png`;
     if (claudeQuotaStamp.getAttribute('src') !== stampUrl) claudeQuotaStamp.src = stampUrl;
@@ -244,7 +242,7 @@ function updatePreviewPanels(role, name) {
   }
   if (quotaCycleBtn) {
     const nextLabel = quotaState === 'normal'
-      ? '体验低额度变色 ↻'
+      ? '切换到低额度 ↻'
       : quotaState === 'low'
       ? '看看 Pro 重置卡 ↻'
       : '切回正常额度 ↻';
@@ -404,7 +402,7 @@ for (const input of choiceInputs) {
       const name = selectedCard.querySelector('strong').textContent.trim();
       const role = selected.value;
       updatePreviewPanels(role, name);
-      heroPet.alt = `${name}等待确认，Codex 的状态气泡位于角色上方`;
+      heroPet.alt = `${name}上方的 Claude Code 气泡显示等待确认`;
       petScene.dataset.character = role;
       choiceLabel.textContent = `界面预览已切换为${name}。`;
       advanceCharacterQuote(role);
@@ -467,29 +465,26 @@ for (const btn of rosterButtons) {
 if (quotaCycleBtn) {
   const order = ['normal', 'low', 'pro'];
   quotaCycleBtn.addEventListener('click', () => {
-    const current = getSelectedQuotaState();
-    const next = order[(order.indexOf(current) + 1) % order.length];
-    const nextInput = document.querySelector(`input[name="quota-state"][value="${next}"]`);
-    if (nextInput) {
-      nextInput.checked = true;
-      nextInput.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    const current = order.indexOf(featurePreviews.dataset.quotaState);
+    featurePreviews.dataset.quotaState = order[(current + 1) % order.length];
+    handleBubbleVariantChange();
   });
+  quotaCycleBtn.hidden = false;
 }
 
-for (const input of [...stampInputs, ...quotaInputs]) {
+for (const input of stampInputs) {
   input.addEventListener('change', handleBubbleVariantChange);
 }
 
 if (claudeWindowSwitch && claudeQuotaPreview) {
   const views = claudeQuotaPreview.querySelectorAll('[data-claude-view]');
-  const selectClaudeView = () => {
-    const { value } = claudeWindowSwitch.querySelector('input:checked');
-    claudeQuotaPreview.dataset.claudeWindow = value;
-    for (const view of views) view.toggleAttribute('hidden', view.dataset.claudeView !== value);
-  };
-  selectClaudeView();
-  claudeWindowSwitch.addEventListener('change', selectClaudeView);
+  claudeWindowSwitch.addEventListener('click', () => {
+    const weekly = claudeQuotaPreview.dataset.claudeWindow === 'dual';
+    const active = weekly ? 'weekly' : 'dual';
+    claudeQuotaPreview.dataset.claudeWindow = active;
+    for (const view of views) view.toggleAttribute('hidden', view.dataset.claudeView !== active);
+    claudeWindowSwitch.textContent = weekly ? '切换到双环 ↻' : '切换到仅每周 ↻';
+  });
   claudeWindowSwitch.hidden = false;
 }
 

@@ -18,7 +18,7 @@
   <meta content="1200" property="og:image:width"/>
   <meta content="630" property="og:image:height"/>
   <meta content="AgentPet Windows 桌宠，小克与工作状态、额度和余额功能介绍" property="og:image:alt"/>
-  <link href="/assets/site.css?v=200-compact-previews" rel="stylesheet"/>
+  <link href="/assets/site.css?v=200-preview-refined" rel="stylesheet"/>
   <meta content="#f8f9f6" media="(prefers-color-scheme: light)" name="theme-color"/>
   <meta content="#131d2a" media="(prefers-color-scheme: dark)" name="theme-color"/>
   <link href="/assets/claude-pet.ico" rel="icon" type="image/x-icon"/>
@@ -78,7 +78,7 @@
     </div>
     <div class="pet-scene" data-character="claude">
      <div class="scene-caption"><strong>桌宠预览</strong><span>可点按立绘体验手感</span></div>
-     <img class="hero-capture" id="hero-pet" fetchpriority="high" data-panel="scene" alt="小克等待确认，Codex 的状态气泡位于角色上方" width="816" height="710" src="/assets/agentpet-1.6.4/claude-scene.webp?v=provider-icons"/>
+     <img class="hero-capture" id="hero-pet" fetchpriority="high" data-panel="scene" alt="小克上方的 Claude Code 气泡显示等待确认" width="1060" height="922" src="/assets/agentpet-2.0.0/scenes/claude-scene.webp"/>
      <p class="scene-quote" id="scene-quote" aria-live="polite"><span class="quote-stack"><span class="quote-lead">点按立绘体验 Q 弹按压手感，</span><span class="quote-tail">或切换一句日常台词。</span></span></p>
      <div class="scene-actions">
       <button type="button" class="chip-btn" id="pet-poke-btn">
@@ -177,30 +177,12 @@
         </label>
        </fieldset>
       </div>
-      <div class="control-group">
-       <span class="control-label" aria-hidden="true">额度</span>
-       <fieldset class="pill-switch quota-switch" aria-label="切换额度票根状态">
-        <legend class="sr-only">额度票根状态</legend>
-        <label class="pill-option">
-         <input type="radio" name="quota-state" value="normal" checked=""/>
-         <span>正常</span>
-        </label>
-        <label class="pill-option">
-         <input type="radio" name="quota-state" value="low"/>
-         <span>低额度</span>
-        </label>
-        <label class="pill-option">
-         <input type="radio" name="quota-state" value="pro"/>
-         <span>Pro 重置卡</span>
-        </label>
-       </fieldset>
-      </div>
      </div>
     </div>
     <div class="features" id="panel-examples" data-character="claude" data-stamp-style="embossed" data-quota-state="normal">
      <article class="feature">
       <div class="feature-demo">
-       <img decoding="async" data-panel="work" alt="工作中，Antigravity、Codex 和 DSH 同时活跃" width="1586" height="811" src="/assets/agentpet-2.0.0/panels/claude-work.webp"/>
+       <img decoding="async" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 同时活跃" width="1586" height="926" src="/assets/agentpet-2.0.0/panels/claude-work.webp?v=claude-code"/>
       </div>
       <header class="feature-heading">
        <h3>工作状态</h3>
@@ -209,11 +191,11 @@
         <div id="work-detail-popover" popover="auto" class="detail-popover work-popover" role="region" aria-label="任务详情预览">
          <div class="detail-card-head">
           <strong class="detail-card-title">任务详情</strong>
-          <span class="detail-source-pill">Antigravity · 工作中</span>
+          <span class="detail-source-pill">Claude Code · 工作中</span>
          </div>
          <div class="detail-card-banner" id="detail-popover-banner">状态提示：正在执行多助手协同步骤</div>
          <p class="detail-card-body" id="detail-popover-body">已按典籍上的蓝图动笔改代码啦~ 当前正在核对 UI 布局与跨目录改动，同源会话运行平稳。</p>
-         <div class="detail-card-foot">同源会话：1 个 · 另有 Codex、DSH 同时活跃</div>
+         <div class="detail-card-foot">同源会话：1 个 · 另有 Antigravity、Codex、DSH 同时活跃</div>
         </div>
        </div>
       </header>
@@ -226,7 +208,7 @@
       <header class="feature-heading">
        <h3>Codex 剩余额度</h3>
        <div class="feature-action">
-        <button type="button" class="detail-trigger" id="quota-cycle-btn">体验低额度变色 ↻</button>
+        <button type="button" class="detail-trigger" id="quota-cycle-btn" hidden>切换到低额度 ↻</button>
        </div>
       </header>
       <p>额度偏低或紧张时，数字和进度条随角色主题变色。Pro 仅返回周额度时，上行可显示重置卡张数。</p>
@@ -284,11 +266,7 @@
       <header class="feature-heading">
        <h3>Claude 剩余额度</h3>
        <div class="feature-action">
-        <fieldset class="pill-switch" id="claude-window-switch" hidden>
-         <legend class="sr-only">切换 Claude 额度示例</legend>
-         <label class="pill-option"><input type="radio" name="claude-window" value="dual" checked=""/><span>5 小时 + 每周</span></label>
-         <label class="pill-option"><input type="radio" name="claude-window" value="weekly"/><span>仅每周</span></label>
-        </fieldset>
+        <button type="button" class="detail-trigger" id="claude-window-switch" hidden>切换到仅每周 ↻</button>
        </div>
       </header>
       <p>同心双环分别显示 5 小时和每周剩余额度。账号只返回周额度时，改用单环、进度条与重置倒计时。</p>
@@ -316,7 +294,7 @@
      </article>
     </div>
     <p class="demo-note" id="demo-note">
-     额度与余额为桌宠界面预览，数值为示例数据。可切换角色、印章和额度状态查看效果。
+     额度与余额为示例数据。
     </p>
    </section>
    <section aria-labelledby="characters" class="section">
@@ -506,7 +484,7 @@
     </a>
    </span>
   </footer>
-  <script defer="" src="/assets/pet-preview.js?v=200-hidpi">
+  <script defer="" src="/assets/pet-preview.js?v=200-preview-refined">
   </script>
  </body>
 </html>

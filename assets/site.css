@@ -1022,7 +1022,6 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   backdrop-filter: blur(1.25rem) saturate(165%);
   max-inline-size: 100%;
 }
-.quota-switch { --choices: 3; }
 @supports selector(:has(*)) {
   .pill-switch::before {
     content: '';
@@ -1045,9 +1044,6 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   }
   .pill-switch:has(.pill-option:nth-of-type(2) input:checked)::before {
     transform: translateX(100%);
-  }
-  .quota-switch:has(.pill-option:nth-of-type(3) input:checked)::before {
-    transform: translateX(200%);
   }
 }
 @supports not selector(:has(*)) {
@@ -1137,6 +1133,9 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
 }
 .work-popover {
   position-anchor: --work-trigger;
+  position-area: top span-left;
+  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  margin: 0 0 .45rem;
 }
 .balance-popover {
   position-anchor: --balance-trigger;
@@ -1191,6 +1190,7 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
 .feature-demo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 #panel-examples {
+  container: preview-grid / inline-size;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .9rem 1.25rem;
 }
@@ -1201,6 +1201,7 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   box-shadow: 0 .25rem 1rem #182b4810;
 }
 #panel-examples .feature-demo {
+  grid-row: auto;
   inline-size: min(100%, 21rem);
   min-block-size: 8.5rem;
   aspect-ratio: 1.68;
@@ -1208,7 +1209,10 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   padding-block: .125rem;
   background: none;
 }
-#panel-examples .claude-quota-stage { padding-block-end: 1.45rem; }
+#panel-examples .claude-quota-stage {
+  min-block-size: 10rem;
+  padding-block-end: 1.45rem;
+}
 #panel-examples .feature-heading {
   display: flex;
   flex-wrap: wrap;
@@ -1220,20 +1224,27 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
 }
 #panel-examples .feature-heading h3 { margin: 0; font-size: 1.1rem; }
 #panel-examples .feature-heading .feature-action { margin: 0; }
-#panel-examples .feature-heading .detail-trigger { min-block-size: 2rem; }
+#panel-examples .feature-heading .detail-trigger { min-block-size: 2.25rem; }
+#panel-examples .feature-heading .detail-trigger[hidden] { display: none; }
 #panel-examples > .feature > p { margin-block-start: .3rem; line-height: 1.55; }
-@media (min-width: 64.0625em) {
+@container preview-grid (max-width: 56rem) {
+  #panel-examples .feature-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (width > 44em) {
   #panel-examples { grid-template-rows: auto auto 1fr; }
   #panel-examples > .feature {
+    display: grid;
     grid-row: span 3;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
     grid-template-rows: subgrid;
   }
 }
 @media (max-width: 44em) {
   #panel-examples { grid-template-columns: 1fr; }
-}
-@media (max-width: 64em) {
   #panel-examples > .feature { display: block; }
 }
 
@@ -1254,6 +1265,7 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   color: var(--bubble-body);
   box-shadow: 0 .25rem .75rem var(--panel-shadow);
   font: 400 .75rem/1.25 "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  font-size: clamp(.75rem, 4.2cqi, .875rem);
 }
 .features[data-character="claude"] .claude-quota-card {
   --bubble-base: #fffbf7;
@@ -1304,10 +1316,9 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   border-radius: .25rem;
   background: var(--panel-badge);
   color: var(--panel-accent);
-  font-size: .59rem;
   font-weight: 700;
 }
-.claude-quota-updated { margin-inline-start: auto; color: var(--panel-muted); font-size: .56rem; }
+.claude-quota-updated { margin-inline-start: auto; color: var(--panel-subtext); }
 .claude-quota-refresh {
   display: grid;
   place-items: center;
@@ -1355,17 +1366,18 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   padding-block: .23rem;
 }
 .claude-quota-row + .claude-quota-row { border-top: 1px solid var(--bubble-divider); }
-.claude-quota-row small { display: block; font-size: .57rem; color: var(--panel-muted); }
+.claude-quota-row small { display: block; color: var(--panel-subtext); }
 .claude-quota-dot { inline-size: .4rem; block-size: .4rem; border-radius: 50%; background: var(--panel-bar); }
 .claude-quota-dot.claude-ring-secondary { background: var(--claude-ring-secondary); }
 .claude-quota-percent {
   color: var(--panel-accent);
   font: bold 1.02rem/1 Georgia, serif;
+  font-size: clamp(1.02rem, 6.1cqi, 1.25rem);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .claude-quota-weekly-head, .claude-quota-weekly-time { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .14rem; }
 .claude-quota-weekly-head .claude-quota-percent { font-size: 1.4rem; }
-.claude-quota-weekly-time { font-size: .56rem; color: var(--panel-muted); }
+.claude-quota-weekly-time { color: var(--panel-subtext); }
 .claude-quota-track {
   block-size: .34rem;
   margin-block: .34rem;
@@ -1384,10 +1396,17 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   padding-block: .24rem .33rem;
   border-top: 1px solid var(--bubble-divider);
   color: var(--panel-subtext);
-  font-size: .6rem;
   font-weight: 700;
 }
-.claude-quota-card [hidden], #claude-window-switch[hidden] { display: none; }
+.claude-quota-plan,
+.claude-quota-updated,
+.claude-quota-row small,
+.claude-quota-weekly-time,
+.claude-quota-foot {
+  font-size: .6875rem;
+  font-size: clamp(.6875rem, 3.7cqi, .78rem);
+}
+.claude-quota-card [hidden] { display: none; }
 .project-art .home-pet-capture { width: auto; height: 94%; max-width: 96%; object-fit: contain; align-self: center; }
 @media (prefers-color-scheme: dark) {
   .feature-demo { background: radial-gradient(ellipse, #ffffff12, transparent 80%); }
