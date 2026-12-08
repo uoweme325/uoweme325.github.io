@@ -19,6 +19,8 @@ const detailTrigger = document.querySelector('.detail-trigger[popovertarget="wor
 const balancePopover = document.querySelector('#balance-detail-popover');
 const balanceTrigger = document.querySelector('.balance-trigger');
 const quotaCycleBtn = document.querySelector('#quota-cycle-btn');
+const workSourceSwitch = document.querySelector('#work-source-switch');
+const workDetailSources = document.querySelector('#work-detail-sources');
 const claudeQuotaPreview = document.querySelector('#claude-quota-preview');
 const claudeWindowSwitch = document.querySelector('#claude-window-switch');
 const claudeQuotaStamp = claudeQuotaPreview?.querySelector('.claude-quota-stamp');
@@ -118,7 +120,7 @@ function getSelectedStampStyle() {
   return checked ? checked.value : 'embossed';
 }
 
-function getPanelSrc(role, panel, stampStyle, quotaState) {
+function getPanelSrc(role, panel, stampStyle, quotaState, workMode = 'compact') {
   if (panel === 'scene') {
     return role === initialCharacter
       ? initialScene
@@ -126,8 +128,9 @@ function getPanelSrc(role, panel, stampStyle, quotaState) {
   }
   const panelRoot = '/assets/agentpet-2.0.0/panels';
   if (panel === 'work') {
-    const suffix = stampStyle === 'lineart' ? '-work-lineart' : '-work';
-    return `${panelRoot}/${role}${suffix}.webp?v=claude-code`;
+    const variant = workMode === 'dual' ? 'work-dual' : 'work';
+    const suffix = stampStyle === 'lineart' ? '-lineart' : '';
+    return `${panelRoot}/${role}-${variant}${suffix}.webp?v=compact-14`;
   }
   if (panel === 'quota') {
     if (quotaState === 'low') {
@@ -215,8 +218,14 @@ function playPreviewSound(file) {
 function updatePreviewPanels(role, name) {
   const stampStyle = getSelectedStampStyle();
   const quotaState = featurePreviews.dataset.quotaState;
+  const workMode = featurePreviews.dataset.workMode;
   for (const preview of previews) {
-    preview.src = getPanelSrc(role, preview.dataset.panel, stampStyle, quotaState);
+    preview.src = getPanelSrc(role, preview.dataset.panel, stampStyle, quotaState, workMode);
+    if (preview.dataset.panel === 'work') {
+      preview.alt = workMode === 'dual'
+        ? '工作中，Claude Code 和 Codex 以完整名称显示'
+        : '工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示';
+    }
     if (preview.dataset.panel === 'quota') {
       preview.alt = quotaState === 'pro'
         ? `${name} Pro 重置卡票夹，剩余 2 张，每周剩余 42%`
@@ -470,6 +479,19 @@ if (quotaCycleBtn) {
     handleBubbleVariantChange();
   });
   quotaCycleBtn.hidden = false;
+}
+
+if (workSourceSwitch) {
+  workSourceSwitch.addEventListener('click', () => {
+    const dual = featurePreviews.dataset.workMode === 'compact';
+    featurePreviews.dataset.workMode = dual ? 'dual' : 'compact';
+    workSourceSwitch.textContent = dual ? '查看四来源 ↻' : '查看双来源 ↻';
+    workDetailSources.textContent = dual
+      ? '同源会话：1 个 · 另有 Codex 同时活跃'
+      : '同源会话：1 个 · 另有 Antigravity、Codex、DSH 同时活跃';
+    handleBubbleVariantChange();
+  });
+  workSourceSwitch.hidden = false;
 }
 
 for (const input of stampInputs) {

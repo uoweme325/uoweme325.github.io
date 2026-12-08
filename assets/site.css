@@ -1224,6 +1224,7 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
 }
 #panel-examples .feature-heading h3 { margin: 0; font-size: 1.1rem; }
 #panel-examples .feature-heading .feature-action { margin: 0; }
+#panel-examples .work-preview-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 #panel-examples .feature-heading .detail-trigger { min-block-size: 2.25rem; }
 #panel-examples .feature-heading .detail-trigger[hidden] { display: none; }
 #panel-examples > .feature > p { margin-block-start: .3rem; line-height: 1.55; }

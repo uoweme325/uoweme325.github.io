@@ -18,7 +18,7 @@
   <meta content="1200" property="og:image:width"/>
   <meta content="630" property="og:image:height"/>
   <meta content="AgentPet Windows 桌宠，小克与工作状态、额度和余额功能介绍" property="og:image:alt"/>
-  <link href="/assets/site.css?v=200-preview-refined" rel="stylesheet"/>
+  <link href="/assets/site.css?v=200-work-sources" rel="stylesheet"/>
   <meta content="#f8f9f6" media="(prefers-color-scheme: light)" name="theme-color"/>
   <meta content="#131d2a" media="(prefers-color-scheme: dark)" name="theme-color"/>
   <link href="/assets/claude-pet.ico" rel="icon" type="image/x-icon"/>
@@ -179,14 +179,15 @@
       </div>
      </div>
     </div>
-    <div class="features" id="panel-examples" data-character="claude" data-stamp-style="embossed" data-quota-state="normal">
+    <div class="features" id="panel-examples" data-character="claude" data-stamp-style="embossed" data-quota-state="normal" data-work-mode="compact">
      <article class="feature">
       <div class="feature-demo">
-       <img decoding="async" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 同时活跃" width="1586" height="926" src="/assets/agentpet-2.0.0/panels/claude-work.webp?v=claude-code"/>
+       <img id="work-preview-image" decoding="async" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="/assets/agentpet-2.0.0/panels/claude-work.webp?v=compact-14"/>
       </div>
       <header class="feature-heading">
        <h3>工作状态</h3>
-       <div class="feature-action">
+       <div class="feature-action work-preview-actions">
+        <button type="button" class="detail-trigger" id="work-source-switch" aria-controls="work-preview-image" hidden>查看双来源 ↻</button>
         <button type="button" class="detail-trigger work-trigger" popovertarget="work-detail-popover">查看任务详情浮窗 ↗</button>
         <div id="work-detail-popover" popover="auto" class="detail-popover work-popover" role="region" aria-label="任务详情预览">
          <div class="detail-card-head">
@@ -195,11 +196,11 @@
          </div>
          <div class="detail-card-banner" id="detail-popover-banner">状态提示：正在执行多助手协同步骤</div>
          <p class="detail-card-body" id="detail-popover-body">已按典籍上的蓝图动笔改代码啦~ 当前正在核对 UI 布局与跨目录改动，同源会话运行平稳。</p>
-         <div class="detail-card-foot">同源会话：1 个 · 另有 Antigravity、Codex、DSH 同时活跃</div>
+         <div class="detail-card-foot" id="work-detail-sources">同源会话：1 个 · 另有 Antigravity、Codex、DSH 同时活跃</div>
         </div>
        </div>
       </header>
-      <p>多个助手同时工作时，气泡会列出来源。点开详情，就能看到正在处理的任务。</p>
+      <p>两个来源显示全名，三个或以上用图标节省空间。点开详情可查看正在处理的任务。</p>
      </article>
      <article class="feature">
       <div class="feature-demo">
@@ -484,7 +485,7 @@
     </a>
    </span>
   </footer>
-  <script defer="" src="/assets/pet-preview.js?v=200-preview-refined">
+  <script defer="" src="/assets/pet-preview.js?v=200-work-sources">
   </script>
  </body>
 </html>
