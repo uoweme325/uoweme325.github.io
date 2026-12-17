@@ -18,10 +18,11 @@
   <meta content="1200" property="og:image:width"/>
   <meta content="630" property="og:image:height"/>
   <meta content="AgentPet Windows 桌宠，小克与工作状态、额度和余额功能介绍" property="og:image:alt"/>
-  <link href="/assets/site.css?v=200-work-sources" rel="stylesheet"/>
+  <link href="/assets/site.css?v=210-quote-slot2" rel="stylesheet"/>
   <meta content="#f8f9f6" media="(prefers-color-scheme: light)" name="theme-color"/>
   <meta content="#131d2a" media="(prefers-color-scheme: dark)" name="theme-color"/>
-  <link href="/assets/claude-pet.ico" rel="icon" type="image/x-icon"/>
+  <link href="/assets/agentpet-site/favicon-48.png" rel="icon" type="image/png" sizes="48x48"/>
+   <noscript><style>.preview-deferred,.scene-actions,.preview-back{display:none!important}</style></noscript>
  </head>
  <body>
   <a class="skip" href="#main">
@@ -71,18 +72,48 @@
      </div>
      <p class="release">
       <a href="https://github.com/uoweme325/AgentPet/releases/tag/v2.1.0">
-       v2.1.0 更新说明
+       v2.1.0 发布说明与校验文件
       </a>
-      · 开源 · 解压即用
+      · <a href="#setup-card">使用条件</a>
      </p>
+     <p class="download-note">完整解压后，双击「启动 AgentPet.bat」。<br/>工作状态联动需可用的 Node.js，推荐 24 LTS。</p>
     </div>
-    <div class="pet-scene" data-character="claude">
-     <div class="scene-caption"><strong>桌宠预览</strong><span>可点按立绘体验手感</span></div>
+    <div class="pet-scene" id="desktop-preview" tabindex="-1" role="region" aria-labelledby="desktop-preview-title" data-character="claude">
+     <div class="scene-caption"><strong id="desktop-preview-title">桌宠预览</strong><span>网页仅预览</span></div>
      <img class="hero-capture" id="hero-pet" fetchpriority="high" data-panel="scene" alt="小克上方的 Claude Code 气泡显示等待确认" width="1060" height="922" src="/assets/agentpet-2.0.0/scenes/claude-scene.webp"/>
-     <p class="scene-quote" id="scene-quote" aria-live="polite"><span class="quote-stack"><span class="quote-lead">点按立绘体验 Q 弹按压手感，</span><span class="quote-tail">或切换一句日常台词。</span></span></p>
+     <div class="scene-quote">
+      <p class="scene-tip">看到「等待确认」？在 Windows 桌宠上点气泡，就能回到对应助手窗口。</p>
+      <div class="scene-feedback-slot">
+       <p id="scene-quote" class="scene-feedback scene-feedback-text" role="status" aria-live="polite" aria-atomic="true"></p>
+       <div class="scene-feedback-measure" aria-hidden="true" inert>
+        <span class="scene-feedback-text" data-quote-role="claude">「红茶也正好泡好，今天咱们先从哪个模块动笔？」</span>
+        <span class="scene-feedback-text" data-quote-role="claude">「茶点额度还很充裕，主人只管放手去试，我替您兜底。」</span>
+        <span class="scene-feedback-text" data-quote-role="claude">「向日葵发饰歪了吗？才不是因为被夸才慌神呢……」</span>
+        <span class="scene-feedback-text" data-quote-role="claude">「轻轻挽好荷叶袖口，重构和排障我都准备好啦。」</span>
+        <span class="scene-feedback-text" data-quote-role="dragon">「Ciallo～今天也请多关照。」</span>
+        <span class="scene-feedback-text" data-quote-role="dragon">「龙角不许摸……刚才那次就算了。」</span>
+        <span class="scene-feedback-text" data-quote-role="dragon">「拍一拍我的脑袋，破例给你看眼剩余额度哦。」</span>
+        <span class="scene-feedback-text" data-quote-role="dragon">「摸鱼中，请勿打扰~除非准备了高质量上下文！」</span>
+        <span class="scene-feedback-text" data-quote-role="gemini">「双子星轨已对齐~跨文件联调尽管交给我吧！」</span>
+        <span class="scene-feedback-text" data-quote-role="gemini">「左眼全局、右眼细节，这就是双子搭档的默契哦~」</span>
+        <span class="scene-feedback-text" data-quote-role="gemini">「听，构建全绿的回音！给今天的配合记一颗亮星★」</span>
+        <span class="scene-feedback-text" data-quote-role="gemini">「别担心牵一发动全身，上下游星轨我都替您盯牢啦！」</span>
+        <span class="scene-feedback-text" data-quote-role="deepseek">「噗噜噜~ 端着小白碗，大肥鱼准时来上班啦！」</span>
+        <span class="scene-feedback-text" data-quote-role="deepseek">「小鲸尾轻轻拍着桌面：主人今天的额度碗满着吗？」</span>
+        <span class="scene-feedback-text" data-quote-role="deepseek">「别捏鼓起来的腮帮子……再捏就把推导步骤吐出来咯！」</span>
+        <span class="scene-feedback-text" data-quote-role="deepseek">「只要按时投喂需求，深海里的 Bug 都能帮您捞！」</span>
+        <span class="scene-feedback-text" data-quote-role="zcode">「银铃轻响，狐耳支起~难缠的代码交给我接管吧！」</span>
+        <span class="scene-feedback-text" data-quote-role="zcode">「Z 字菱形发饰已就位！今天先从哪段架构开启回合？」</span>
+        <span class="scene-feedback-text" data-quote-role="zcode">「黑扣系紧，笔记本翻开，智谱娘全速编码模式启动！」</span>
+        <span class="scene-feedback-text" data-quote-role="zcode">「夜深也有大尾巴暖桌角，主人只管安心往前推进吧！」</span>
+        <span class="scene-feedback-text" data-quote-status="initial"></span>
+        <span class="scene-feedback-text" data-quote-status="sound-success">已播放任务完成提示音，客户端支持免打扰与隐藏静音。</span>
+       </div>
+      </div>
+     </div>
      <div class="scene-actions">
       <button type="button" class="chip-btn" id="pet-poke-btn">
-       <span>点按 Q 弹 · 换一句</span>
+       <span>戳一下，换句台词</span>
        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
       </button>
        <button type="button" class="chip-btn" id="sound-preview-btn">
@@ -90,32 +121,38 @@
         <span>试听完成提示音</span>
        </button>
       </div>
-      <div class="scene-roster" role="group" aria-label="快速切换预览角色">
-       <button type="button" class="roster-btn" data-character="claude" aria-pressed="true" title="小克 · Claude娘">
-        <img src="/assets/claude.png" alt="小克" width="64" height="64"/>
-       </button>
-       <button type="button" class="roster-btn" data-character="dragon" aria-pressed="false" title="白龙 · GPT娘">
-        <img src="/assets/dragon.png" alt="白龙" width="64" height="64"/>
-       </button>
-       <button type="button" class="roster-btn" data-character="gemini" aria-pressed="false" title="双子 · Gemini娘">
-        <img src="/assets/gemini.png" alt="双子" width="64" height="64"/>
-       </button>
-       <button type="button" class="roster-btn" data-character="deepseek" aria-pressed="false" title="大肥鱼 · DeepSeek娘">
-        <img src="/assets/deepseek.png" alt="大肥鱼" width="64" height="64"/>
-       </button>
-       <button type="button" class="roster-btn" data-character="zcode" aria-pressed="false" title="智谱娘 · GLM娘">
-        <img src="/assets/zcode.png" alt="智谱娘" width="64" height="64"/>
-       </button>
-      </div>
+      <fieldset class="scene-roster" disabled>
+       <legend class="sr-only">快速切换预览角色</legend>
+       <label class="roster-btn" data-character="claude" title="小克 · Claude娘">
+        <input class="roster-input" type="radio" name="hero-character" value="claude" aria-label="小克" aria-controls="hero-pet panel-examples" checked/>
+        <img src="/assets/agentpet-site/claude-96.webp" alt="" width="96" height="96"/>
+       </label>
+       <label class="roster-btn" data-character="dragon" title="白龙 · GPT娘">
+        <input class="roster-input" type="radio" name="hero-character" value="dragon" aria-label="白龙" aria-controls="hero-pet panel-examples"/>
+        <img src="/assets/agentpet-site/dragon-96.webp" alt="" width="96" height="96"/>
+       </label>
+       <label class="roster-btn" data-character="gemini" title="双子 · Gemini娘">
+        <input class="roster-input" type="radio" name="hero-character" value="gemini" aria-label="双子" aria-controls="hero-pet panel-examples"/>
+        <img src="/assets/agentpet-site/gemini-96.webp" alt="" width="96" height="96"/>
+       </label>
+       <label class="roster-btn" data-character="deepseek" title="大肥鱼 · DeepSeek娘">
+        <input class="roster-input" type="radio" name="hero-character" value="deepseek" aria-label="大肥鱼" aria-controls="hero-pet panel-examples"/>
+        <img src="/assets/agentpet-site/deepseek-96.webp" alt="" width="96" height="96"/>
+       </label>
+       <label class="roster-btn" data-character="zcode" title="智谱娘 · GLM娘">
+        <input class="roster-input" type="radio" name="hero-character" value="zcode" aria-label="智谱娘" aria-controls="hero-pet panel-examples"/>
+        <img src="/assets/agentpet-site/zcode-96.webp" alt="" width="96" height="96"/>
+       </label>
+      </fieldset>
      </div>
    </section>
    <section class="compat-ticket" id="compat-ticket" data-character="claude" aria-label="支持状态联动">
     <div class="compat-ticket-head">
      <strong class="compat-ticket-kicker"><span class="compat-live-dot" aria-hidden="true"></span>支持状态联动</strong>
-     <span class="compat-ticket-note">多端同时运行自动合并展示</span>
+     <div class="compat-ticket-meta"><span class="compat-ticket-note">多助手同时运行，状态自动合并</span><a class="compat-ticket-link" href="#features">看联动示例 ↓</a></div>
     </div>
     <div class="compat-ticket-row">
-     <a class="compat-ticket-part" href="https://antigravity.google/">
+     <div class="compat-ticket-part">
       <span class="compat-app-tile">
        <img src="/assets/antigravity-icon.png?v=provider-icons" alt="" width="64" height="64"/>
       </span>
@@ -123,9 +160,8 @@
        <span class="compat-part-name">Antigravity</span>
        <span class="compat-part-desc">实时思考 · 编码与待确认</span>
       </span>
-      <span class="compat-part-arrow" aria-hidden="true">↗</span>
-     </a>
-     <a class="compat-ticket-part" href="https://openai.com/codex/">
+     </div>
+     <div class="compat-ticket-part">
       <span class="compat-app-tile">
        <img src="/assets/codex-icon.png?v=provider-icons" alt="" width="64" height="64"/>
       </span>
@@ -133,9 +169,8 @@
        <span class="compat-part-name">Codex</span>
        <span class="compat-part-desc">工作状态 · 5h / 每周额度</span>
       </span>
-      <span class="compat-part-arrow" aria-hidden="true">↗</span>
-     </a>
-     <a class="compat-ticket-part" href="https://www.deepseek.com/harness/">
+     </div>
+     <div class="compat-ticket-part">
       <span class="compat-app-tile compat-app-tile-dsh">
        <img src="/assets/dsh-official.png" alt="" width="128" height="128"/>
       </span>
@@ -143,9 +178,8 @@
        <span class="compat-part-name">DeepSeek Harness</span>
        <span class="compat-part-desc">对话状态 · 人民币余额</span>
       </span>
-      <span class="compat-part-arrow" aria-hidden="true">↗</span>
-     </a>
-     <a class="compat-ticket-part" href="https://claude.com/product/claude-code">
+     </div>
+     <div class="compat-ticket-part">
       <span class="compat-app-tile">
        <img src="/assets/claude-code-icon.png" alt="" width="64" height="64"/>
       </span>
@@ -153,15 +187,12 @@
        <span class="compat-part-name">Claude Code</span>
        <span class="compat-part-desc">工作状态 · 订阅额度</span>
       </span>
-      <span class="compat-part-arrow" aria-hidden="true">↗</span>
-     </a>
+     </div>
     </div>
    </section>
    <section aria-labelledby="features" class="section">
     <div class="section-heading">
-     <h2 id="features">
-      桌面气泡预览
-     </h2>
+     <div class="feature-section-title"><h2 id="features">桌面气泡预览</h2><p class="demo-badge" id="demo-note">界面示例 · 数值仅供演示</p></div>
      <div class="bubble-controls">
       <div class="control-group">
        <span class="control-label" aria-hidden="true">印章</span>
@@ -179,10 +210,10 @@
       </div>
      </div>
     </div>
-    <div class="features" id="panel-examples" data-character="claude" data-stamp-style="embossed" data-quota-state="normal" data-work-mode="compact">
+    <div class="features" id="panel-examples" data-character="claude" data-stamp-style="embossed" data-quota-state="normal" data-work-mode="compact" aria-describedby="demo-note">
      <article class="feature">
       <div class="feature-demo">
-       <img id="work-preview-image" decoding="async" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="/assets/agentpet-2.0.0/panels/claude-work.webp?v=compact-14"/>
+       <img loading="lazy" class="preview-deferred" id="work-preview-image" decoding="async" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-work.webp"/><noscript><img decoding="async" loading="lazy" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="/assets/agentpet-2.0.0/panels/claude-work.webp"/></noscript>
       </div>
       <header class="feature-heading">
        <h3>工作状态</h3>
@@ -196,15 +227,16 @@
          </div>
          <div class="detail-card-banner" id="detail-popover-banner">状态提示：正在执行多助手协同步骤</div>
          <p class="detail-card-body" id="detail-popover-body">已按典籍上的蓝图动笔改代码啦~ 当前正在核对 UI 布局与跨目录改动，同源会话运行平稳。</p>
+         <p class="detail-card-body work-source-explainer">两个来源显示全名，三个或更多来源用图标节省空间。</p>
          <div class="detail-card-foot" id="work-detail-sources">同源会话：1 个 · 另有 Antigravity、Codex、DSH 同时活跃</div>
         </div>
        </div>
       </header>
-      <p>两个来源显示全名，三个或以上用图标节省空间。点开详情可查看正在处理的任务。</p>
+      <p>多个助手的工作状态合在一个气泡里，点开详情看看当前任务。</p>
      </article>
      <article class="feature">
       <div class="feature-demo">
-       <img decoding="async" data-panel="quota" alt="Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%" width="1586" height="850" src="/assets/agentpet-2.0.0/panels/claude-quota.webp"/>
+       <img loading="lazy" class="preview-deferred" decoding="async" data-panel="quota" alt="Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%" width="1586" height="850" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-quota.webp"/><noscript><img decoding="async" loading="lazy" data-panel="quota" alt="Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%" width="1586" height="850" src="/assets/agentpet-2.0.0/panels/claude-quota.webp"/></noscript>
       </div>
       <header class="feature-heading">
        <h3>Codex 剩余额度</h3>
@@ -212,7 +244,7 @@
         <button type="button" class="detail-trigger" id="quota-cycle-btn" hidden>切换到低额度 ↻</button>
        </div>
       </header>
-      <p>额度偏低或紧张时，数字和进度条随角色主题变色。Pro 仅返回周额度时，上行可显示重置卡张数。</p>
+      <p>查看 5 小时和每周剩余额度，偏低时变色；Pro 仅返回周额度时可显示重置卡张数。</p>
      </article>
      <article class="feature" id="claude-quota-preview" data-claude-window="dual">
       <div class="feature-demo claude-quota-stage">
@@ -238,7 +270,7 @@
            <circle class="claude-ring-track" cx="34" cy="34" r="28" stroke-width="8" />
            <circle class="claude-ring-value" cx="34" cy="34" r="28" stroke-width="8" pathLength="100" stroke-dasharray="79 100" />
           </svg>
-          <img class="claude-quota-stamp" src="/assets/agentpet-2.0.0/stamps/embossed/claude.png" alt="" width="26" height="26"/>
+          <img loading="lazy" class="preview-deferred claude-quota-stamp" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/stamps/embossed/claude.png" alt="" width="26" height="26"/><noscript><img class="claude-quota-stamp" src="/assets/agentpet-2.0.0/stamps/embossed/claude.png" alt="" width="26" height="26"/></noscript>
          </div>
          <div class="claude-quota-details" data-claude-view="dual">
           <div class="claude-quota-row">
@@ -270,11 +302,11 @@
         <button type="button" class="detail-trigger" id="claude-window-switch" hidden>切换到仅每周 ↻</button>
        </div>
       </header>
-      <p>同心双环分别显示 5 小时和每周剩余额度。账号只返回周额度时，改用单环、进度条与重置倒计时。</p>
+      <p>看剩余额度与重置时间；账号只返回周额度时，改用单环和每周倒计时。</p>
      </article>
      <article class="feature">
       <div class="feature-demo">
-       <img decoding="async" data-panel="balance" alt="DeepSeek 余额示例，共 13.25 元，实心段为充值 10 元，斜纹段为赠金 3.25 元" width="1644" height="1003" src="/assets/agentpet-2.0.0/panels/claude-balance.webp"/>
+       <img loading="lazy" class="preview-deferred" decoding="async" data-panel="balance" alt="DeepSeek 余额示例，共 13.25 元，实心段为充值 10 元，斜纹段为赠金 3.25 元" width="1644" height="1003" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-balance.webp"/><noscript><img decoding="async" loading="lazy" data-panel="balance" alt="DeepSeek 余额示例，共 13.25 元，实心段为充值 10 元，斜纹段为赠金 3.25 元" width="1644" height="1003" src="/assets/agentpet-2.0.0/panels/claude-balance.webp"/></noscript>
       </div>
       <header class="feature-heading">
        <h3>DeepSeek 余额</h3>
@@ -291,19 +323,16 @@
         </div>
        </div>
       </header>
-      <p>查看人民币余额和明细。实心色条代表充值，斜纹代表赠金，低于设定阈值时提醒。</p>
+      <p>看人民币余额，分清充值与赠金，低于自定阈值时提醒。</p>
      </article>
     </div>
-    <p class="demo-note" id="demo-note">
-     额度与余额为示例数据。
-    </p>
    </section>
    <section aria-labelledby="characters" class="section">
     <div class="section-heading">
      <h2 id="characters">选一位，你的桌面搭档。</h2>
-     <p>选择角色，切换上方的桌宠和气泡预览。</p>
+     <p>换的是立绘与气泡外观，不影响支持的助手。</p>
     </div>
-    <fieldset class="character-grid">
+    <fieldset class="character-grid" disabled>
      <legend class="sr-only">
       切换预览角色
      </legend>
@@ -313,7 +342,7 @@
        ✓
       </span>
       <span class="character-portrait">
-       <img alt="" height="384" loading="lazy" src="/assets/claude.png" width="384"/>
+       <img class="preview-deferred" alt="" height="384" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/claude.png" width="384"/><noscript><img alt="" height="384" loading="lazy" src="/assets/claude.png" width="384"/></noscript>
       </span>
       <strong>
        小克
@@ -328,7 +357,7 @@
        ✓
       </span>
       <span class="character-portrait">
-       <img alt="" height="384" loading="lazy" src="/assets/dragon.png" width="384"/>
+       <img class="preview-deferred" alt="" height="384" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/dragon.png" width="384"/><noscript><img alt="" height="384" loading="lazy" src="/assets/dragon.png" width="384"/></noscript>
       </span>
       <strong>
        白龙
@@ -343,7 +372,7 @@
        ✓
       </span>
       <span class="character-portrait">
-       <img alt="" height="384" loading="lazy" src="/assets/gemini.png" width="384"/>
+       <img class="preview-deferred" alt="" height="384" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/gemini.png" width="384"/><noscript><img alt="" height="384" loading="lazy" src="/assets/gemini.png" width="384"/></noscript>
       </span>
       <strong>
        双子
@@ -358,7 +387,7 @@
        ✓
       </span>
       <span class="character-portrait">
-       <img alt="" height="384" loading="lazy" src="/assets/deepseek.png" width="384"/>
+       <img class="preview-deferred" alt="" height="384" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/deepseek.png" width="384"/><noscript><img alt="" height="384" loading="lazy" src="/assets/deepseek.png" width="384"/></noscript>
       </span>
       <strong>
        大肥鱼
@@ -373,7 +402,7 @@
        ✓
       </span>
       <span class="character-portrait">
-       <img alt="" height="384" loading="lazy" src="/assets/zcode.png" width="384"/>
+       <img class="preview-deferred" alt="" height="384" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/zcode.png" width="384"/><noscript><img alt="" height="384" loading="lazy" src="/assets/zcode.png" width="384"/></noscript>
       </span>
       <strong>
        智谱娘
@@ -383,9 +412,10 @@
       </span>
      </label>
     </fieldset>
-    <p aria-atomic="true" aria-live="polite" class="character-choice sr-only" role="status">
-     当前预览角色为小克。
-    </p>
+    <div class="preview-back">
+     <span class="selected-character" id="selected-character" role="status" aria-live="polite" aria-atomic="true">已选：小克</span>
+     <a href="#desktop-preview">回看桌宠 ↑</a>
+    </div>
    </section>
    <section aria-labelledby="setup" class="setup" id="setup-card" data-character="claude">
     <div class="setup-head">
@@ -422,8 +452,9 @@
      </li>
     </ol>
     <p class="requirements">
-     工作状态监控推荐使用 Node.js 24 LTS。读取 DSH 的 .zstd 压缩会话日志需要 Zstandard 支持。使用 Node.js 22 LTS 时，须为 22.15.0 或更新的 22.x。DeepSeek 余额功能需要本机运行并配置 DeepSeek Harness。查看 Claude 订阅额度需要在本机登录 Claude Code。
+     工作状态联动需 Node.js，推荐 24 LTS；使用 22 LTS 时，须为 22.15.0 或更新的 22.x。读取 DSH 的 .zstd 压缩会话日志需要 Zstandard 支持。DeepSeek 余额需要本机运行并配置 DeepSeek Harness；Claude 订阅额度需要登录本机 Claude Code。
     </p>
+    <p class="requirements requirements-success"><strong>怎么确认连上了？</strong>让已支持的助手跑一个任务，看到气泡出现对应助手的名称或图标与工作状态，就说明状态联动已生效。</p>
    </section>
    <section aria-labelledby="help" class="section">
     <div class="section-heading">
@@ -431,6 +462,18 @@
       开始之前，你可能想知道。
      </h2>
     </div>
+    <details>
+     <summary>网页预览会读取我的账号吗？</summary>
+     <p>不会。网页只展示示例，不读取账号或本机状态。Windows 桌宠在本机读取工具状态；部分额度和余额查询需要联网，可在桌宠设置中逐项关闭。</p>
+    </details>
+    <details>
+     <summary>点气泡会切到哪个窗口？</summary>
+     <p>在 Windows 桌宠中点待确认或待回答的气泡，会尝试回到对应助手。如果无法区分多个窗口，桌宠会提示你手动切换。网页预览不会切换窗口。</p>
+    </details>
+    <details>
+     <summary>已有旧版，怎么升级？</summary>
+     <p>先从系统托盘退出桌宠，再备份旧目录和设置。将新版完整解压到另一个目录，按发布说明迁移需要的设置后启动。确认正常后再处理旧目录。</p>
+    </details>
     <details>
      <summary>
       气泡会一直挡住桌面吗？
@@ -485,7 +528,7 @@
     </a>
    </span>
   </footer>
-  <script defer="" src="/assets/pet-preview.js?v=200-work-sources">
+  <script defer="" src="/assets/pet-preview.js?v=210-quote-slot2">
   </script>
  </body>
 </html>

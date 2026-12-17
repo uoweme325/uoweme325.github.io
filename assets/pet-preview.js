@@ -1,4 +1,4 @@
-const choiceInputs = document.querySelectorAll('.character-input');
+const choiceInputs = [...document.querySelectorAll('.character-input, .roster-input')];
 const stampInputs = document.querySelectorAll('input[name="stamp-style"]');
 const previews = document.querySelectorAll('img[data-panel]');
 const heroPet = document.querySelector('#hero-pet');
@@ -9,8 +9,8 @@ const initialScene = heroPet.getAttribute('src');
 const featurePreviews = document.querySelector('.features');
 const compatTicket = document.querySelector('#compat-ticket');
 const setupCard = document.querySelector('#setup-card');
-const rosterButtons = document.querySelectorAll('.roster-btn');
-const choiceLabel = document.querySelector('.character-choice');
+const choiceLabel = document.querySelector('#selected-character');
+const desktopPreviewLink = document.querySelector('.preview-back a');
 const sceneQuote = document.querySelector('#scene-quote');
 const pokeBtn = document.querySelector('#pet-poke-btn');
 const soundPreviewBtn = document.querySelector('#sound-preview-btn');
@@ -48,44 +48,17 @@ bindPopoverFallback(balancePopover, balanceTrigger);
 
 const interactiveLight = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const supportsScopedTransition = 'startViewTransition' in Element.prototype;
-let activeTransition;
-let activePanelTransition;
-let quoteIndices = { claude: 0, dragon: 0, gemini: 0, deepseek: 0, zcode: 0 };
-let preloadedUrls = new Set();
+let selectedRole = initialCharacter;
+const roleNames = Object.fromEntries([...document.querySelectorAll('.character[data-character]')].map(card => [card.dataset.character, card.querySelector('strong').textContent.trim()]));
+const quoteIndices = { claude: 0, dragon: 0, gemini: 0, deepseek: 0, zcode: 0 };
 
-const roleQuotes = {
-  claude: [
-    ['「红茶也正好泡好，', '今天咱们先从哪个模块动笔？」'],
-    ['「茶点额度还很充裕，', '主人只管放手去试，我替您兜底。」'],
-    ['「向日葵发饰歪了吗？', '才不是因为被夸才慌神呢……」'],
-    ['「轻轻挽好荷叶袖口，', '重构和排障我都准备好啦。」']
-  ],
-  dragon: [
-    ['「Ciallo～', '今天也请多关照。」'],
-    ['「龙角不许摸……', '刚才那次就算了。」'],
-    ['「拍一拍我的脑袋，', '破例给你看眼剩余额度哦。」'],
-    ['「摸鱼中，请勿打扰~', '除非准备了高质量上下文！」']
-  ],
-  gemini: [
-    ['「双子星轨已对齐~', '跨文件联调尽管交给我吧！」'],
-    ['「左眼全局、右眼细节，', '这就是双子搭档的默契哦~」'],
-    ['「听，构建全绿的回音！', '给今天的配合记一颗亮星★」'],
-    ['「别担心牵一发动全身，', '上下游星轨我都替您盯牢啦！」']
-  ],
-  deepseek: [
-    ['「噗噜噜~ 端着小白碗，', '大肥鱼准时来上班啦！」'],
-    ['「小鲸尾轻轻拍着桌面：', '主人今天的额度碗满着吗？」'],
-    ['「别捏鼓起来的腮帮子……', '再捏就把推导步骤吐出来咯！」'],
-    ['「只要按时投喂需求，', '深海里的 Bug 都能帮您捞！」']
-  ],
-  zcode: [
-    ['「银铃轻响，狐耳支起~', '难缠的代码交给我接管吧！」'],
-    ['「Z 字菱形发饰已就位！', '今天先从哪段架构开启回合？」'],
-    ['「黑扣系紧，笔记本翻开，', '智谱娘全速编码模式启动！」'],
-    ['「夜深也有大尾巴暖桌角，', '主人只管安心往前推进吧！」']
-  ]
-};
+// The HTML owns both the live strings and their first-frame layout measurement.
+const roleQuotes = Object.create(null);
+for (const item of document.querySelectorAll('.scene-feedback-measure [data-quote-role]')) {
+  (roleQuotes[item.dataset.quoteRole] ??= []).push(item.textContent);
+}
+const previewFeedback = Object.fromEntries([...document.querySelectorAll('.scene-feedback-measure [data-quote-status]')]
+  .map(item => [item.dataset.quoteStatus, item.textContent]));
 
 const roleDetailPreviews = {
   claude: {
@@ -111,8 +84,7 @@ const roleDetailPreviews = {
 };
 
 function getSelectedRole() {
-  const checked = document.querySelector('.character-input:checked');
-  return checked ? checked.value : initialCharacter;
+  return selectedRole;
 }
 
 function getSelectedStampStyle() {
@@ -130,7 +102,7 @@ function getPanelSrc(role, panel, stampStyle, quotaState, workMode = 'compact') 
   if (panel === 'work') {
     const variant = workMode === 'dual' ? 'work-dual' : 'work';
     const suffix = stampStyle === 'lineart' ? '-lineart' : '';
-    return `${panelRoot}/${role}-${variant}${suffix}.webp?v=compact-14`;
+    return `${panelRoot}/${role}-${variant}${suffix}.webp`;
   }
   if (panel === 'quota') {
     if (quotaState === 'low') {
@@ -146,33 +118,49 @@ function getPanelSrc(role, panel, stampStyle, quotaState, workMode = 'compact') 
   return `${panelRoot}/${role}-${panel}.webp`;
 }
 
-function preloadUrls(urls) {
-  for (const url of urls) {
-    if (!url || preloadedUrls.has(url)) continue;
-    preloadedUrls.add(url);
-    const img = new Image();
-    img.decoding = 'async';
-    img.src = url;
-  }
+// A deferred image remembers only its newest requested source until it is near view.
+const desiredMedia = new WeakMap();
+const loadedMedia = new WeakMap();
+const activatedMedia = new WeakSet();
+const lateImages = [...document.querySelectorAll('img[data-preview-src]')];
+
+function loadLatestImage(img) {
+  const url = desiredMedia.get(img);
+  if (!url || loadedMedia.get(img)?.url === url || img.getAttribute('src') === url) return;
+  const request = { url };
+  loadedMedia.set(img, request);
+  img.classList.add('preview-pending');
+  // Once explicitly in range, avoid leaving its decode waiting on a second lazy trigger.
+  img.loading = 'eager';
+  img.src = url;
+  const reveal = () => {
+    if (loadedMedia.get(img) === request) img.classList.remove('preview-pending');
+  };
+  img.decode().then(reveal, reveal);
 }
 
-function preloadRoleAssets(role, includeVariants = false) {
-  const urls = [
-    getPanelSrc(role, 'scene', 'embossed', 'normal'),
-    getPanelSrc(role, 'work', 'embossed', 'normal'),
-    getPanelSrc(role, 'quota', 'embossed', 'normal'),
-    getPanelSrc(role, 'balance', 'embossed', 'normal')
-  ];
-  if (includeVariants) {
-    urls.push(
-      getPanelSrc(role, 'work', 'lineart', 'normal'),
-      getPanelSrc(role, 'quota', 'lineart', 'normal'),
-      getPanelSrc(role, 'quota', 'embossed', 'low'),
-      getPanelSrc(role, 'quota', 'embossed', 'pro'),
-      getPanelSrc(role, 'quota', 'lineart', 'pro')
-    );
+function setPreviewImage(img, url) {
+  desiredMedia.set(img, url);
+  if (!img.hasAttribute('data-preview-src') || activatedMedia.has(img)) loadLatestImage(img);
+}
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      activatedMedia.add(target);
+      loadLatestImage(target);
+    }
+  }, { rootMargin: '120px 0px' });
+  for (const img of lateImages) {
+    desiredMedia.set(img, img.dataset.previewSrc);
+    observer.observe(img);
   }
-  preloadUrls(urls);
+} else {
+  for (const img of lateImages) {
+    activatedMedia.add(img);
+    setPreviewImage(img, img.dataset.previewSrc);
+  }
 }
 
 const MIN_PRESS_RELEASE_MS = 145;
@@ -180,6 +168,7 @@ const audioCache = {};
 let isPetPressed = false;
 let lastPressAt = 0;
 let releaseTimer = 0;
+let bounceTimer = 0;
 
 function stopPreviewSound(file) {
   const audio = audioCache[file];
@@ -215,12 +204,12 @@ function playPreviewSound(file) {
   }
 }
 
-function updatePreviewPanels(role, name) {
+function updatePreviewPanels(role) {
   const stampStyle = getSelectedStampStyle();
   const quotaState = featurePreviews.dataset.quotaState;
   const workMode = featurePreviews.dataset.workMode;
   for (const preview of previews) {
-    preview.src = getPanelSrc(role, preview.dataset.panel, stampStyle, quotaState, workMode);
+    setPreviewImage(preview, getPanelSrc(role, preview.dataset.panel, stampStyle, quotaState, workMode));
     if (preview.dataset.panel === 'work') {
       preview.alt = workMode === 'dual'
         ? '工作中，Claude Code 和 Codex 以完整名称显示'
@@ -228,26 +217,23 @@ function updatePreviewPanels(role, name) {
     }
     if (preview.dataset.panel === 'quota') {
       preview.alt = quotaState === 'pro'
-        ? `${name} Pro 重置卡票夹，剩余 2 张，每周剩余 42%`
+        ? `Codex Pro 重置卡票夹，剩余 2 张，每周剩余 42%`
         : quotaState === 'low'
-        ? `${name}低额度票夹示例，5 小时剩余 25% 偏低，每周剩余 10% 紧张`
-        : `${name}额度票夹示例，5 小时剩余 68%，每周剩余 84%（${stampStyle === 'lineart' ? '简笔画' : '正常'}）`;
+        ? `Codex 低额度票夹示例，5 小时剩余 25% 偏低，每周剩余 10% 紧张`
+        : `Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%（${stampStyle === 'lineart' ? '简笔画' : '正常'}）`;
     }
   }
   featurePreviews.dataset.character = role;
   featurePreviews.dataset.stampStyle = stampStyle;
   if (claudeQuotaStamp) {
     const stampUrl = `/assets/agentpet-2.0.0/stamps/${stampStyle}/${role}.png`;
-    if (claudeQuotaStamp.getAttribute('src') !== stampUrl) claudeQuotaStamp.src = stampUrl;
+    setPreviewImage(claudeQuotaStamp, stampUrl);
   }
   if (compatTicket) {
     compatTicket.dataset.character = role;
   }
   if (setupCard) {
     setupCard.dataset.character = role;
-  }
-  for (const btn of rosterButtons) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.character === role));
   }
   if (quotaCycleBtn) {
     const nextLabel = quotaState === 'normal'
@@ -264,34 +250,30 @@ function updatePreviewPanels(role, name) {
   }
 }
 
-const quoteLeadEl = sceneQuote?.querySelector('.quote-lead');
-const quoteTailEl = sceneQuote?.querySelector('.quote-tail');
-
-function setSceneQuote(lead, tail) {
-  if (!sceneQuote) return;
-  if (quoteLeadEl && quoteTailEl) {
-    quoteLeadEl.textContent = lead;
-    quoteTailEl.textContent = tail;
-  } else {
-    sceneQuote.textContent = `${lead}${tail}`;
-  }
+function setSceneQuote(message) {
+  if (sceneQuote && typeof message === 'string') sceneQuote.textContent = message;
 }
 
 function advanceCharacterQuote(role) {
   const list = roleQuotes[role] || roleQuotes.claude;
+  if (!list?.length) return;
   const idx = quoteIndices[role] || 0;
-  const [lead, tail] = list[idx % list.length];
+  const quote = list[idx % list.length];
   quoteIndices[role] = (idx + 1) % list.length;
-  setSceneQuote(lead, tail);
+  setSceneQuote(quote);
 }
 
 function triggerBouncePose(withSound = true) {
   const role = getSelectedRole();
   heroPet.classList.remove('is-pressing');
-  heroPet.classList.add('is-bouncing');
-  window.setTimeout(() => {
-    heroPet.classList.remove('is-bouncing');
-  }, 160);
+  if (bounceTimer) window.clearTimeout(bounceTimer);
+  if (!reducedMotion.matches) {
+    heroPet.classList.add('is-bouncing');
+    bounceTimer = window.setTimeout(() => {
+      bounceTimer = 0;
+      heroPet.classList.remove('is-bouncing');
+    }, 160);
+  }
   if (withSound) {
     playPreviewSound('release.wav');
   }
@@ -320,7 +302,7 @@ function startPetPress() {
   isPetPressed = true;
   lastPressAt = performance.now();
   heroPet.classList.remove('is-bouncing');
-  heroPet.classList.add('is-pressing');
+  if (!reducedMotion.matches) heroPet.classList.add('is-pressing');
   playPreviewSound('press.wav');
 }
 
@@ -390,85 +372,54 @@ if (soundPreviewBtn) {
   soundPreviewBtn.addEventListener('click', () => {
     soundPreviewBtn.dataset.playing = 'true';
     playPreviewSound('task_complete.wav');
-    setSceneQuote('已播放任务完成提示音，', '客户端支持免打扰与隐藏静音。');
+    setSceneQuote(previewFeedback['sound-success']);
     window.setTimeout(() => {
       delete soundPreviewBtn.dataset.playing;
     }, 900);
   });
 }
 
-for (const input of choiceInputs) {
-  const card = input.closest('.character');
-  if (card) {
-    card.addEventListener('pointerenter', () => preloadRoleAssets(input.value, false), { once: true });
-    card.addEventListener('focusin', () => preloadRoleAssets(input.value, false), { once: true });
+function selectRole(role) {
+  if (!Object.hasOwn(roleNames, role)) return;
+  const changed = selectedRole !== role;
+  selectedRole = role;
+  for (const input of choiceInputs) {
+    input.checked = input.value === role;
   }
-  input.addEventListener('change', () => {
-    activeTransition?.skipTransition();
-    const applySelection = async () => {
-      const selected = document.querySelector('.character-input:checked');
-      const selectedCard = selected.closest('.character');
-      const name = selectedCard.querySelector('strong').textContent.trim();
-      const role = selected.value;
-      updatePreviewPanels(role, name);
-      heroPet.alt = `${name}上方的 Claude Code 气泡显示等待确认`;
-      petScene.dataset.character = role;
-      choiceLabel.textContent = `界面预览已切换为${name}。`;
-      advanceCharacterQuote(role);
-      try {
-        await heroPet.decode();
-      } catch {
-        // Interrupted decodes and failed image loads must not block selection.
-      }
-    };
-    if (document.startViewTransition && !reducedMotion.matches) {
-      heroPet.style.viewTransitionName = 'pet-portrait';
-      const transition = document.startViewTransition(applySelection);
-      activeTransition = transition;
-      transition.ready.catch(() => {});
-      transition.finished.then(() => {
-        if (activeTransition !== transition) return;
-        heroPet.style.removeProperty('view-transition-name');
-        activeTransition = undefined;
-      });
-    } else {
-      applySelection();
+  // One synchronous state commit; no queued transition may later restore an old role.
+  if (changed) {
+    cancelPetPress();
+    if (bounceTimer) {
+      window.clearTimeout(bounceTimer);
+      bounceTimer = 0;
     }
+    heroPet.classList.remove('is-bouncing');
+    setSceneQuote(previewFeedback.initial);
+  }
+  const name = roleNames[role];
+  heroPet.alt = name + '上方的 Claude Code 气泡显示等待确认';
+  petScene.dataset.character = role;
+  if (choiceLabel && choiceLabel.textContent !== '已选：' + name) choiceLabel.textContent = '已选：' + name;
+  updatePreviewPanels(role);
+}
+
+for (const input of choiceInputs) {
+  input.addEventListener('change', () => {
+    if (input.checked) selectRole(input.value);
   });
 }
+for (const group of document.querySelectorAll('.scene-roster, .character-grid')) group.disabled = false;
+const restoredRole = document.querySelector('.character-input:checked')?.value || initialCharacter;
+selectRole(restoredRole);
+
+desktopPreviewLink?.addEventListener('click', event => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  // Keep the native local-anchor navigation (and back button); focus only after explicit activation.
+  petScene.focus({ preventScroll: true });
+});
 
 function handleBubbleVariantChange() {
-  const role = getSelectedRole();
-  const card = document.querySelector('.character-input:checked')?.closest('.character');
-  const name = card ? card.querySelector('strong').textContent.trim() : '小克';
-  const updateDOM = () => updatePreviewPanels(role, name);
-
-  if (supportsScopedTransition && !reducedMotion.matches) {
-    activePanelTransition?.skipTransition?.();
-    const transition = featurePreviews.startViewTransition(updateDOM);
-    activePanelTransition = transition;
-    transition.ready.catch(() => {});
-    transition.finished.then(() => {
-      if (activePanelTransition !== transition) return;
-      activePanelTransition = undefined;
-    });
-  } else {
-    updateDOM();
-  }
-}
-
-for (const btn of rosterButtons) {
-  const role = btn.dataset.character;
-  btn.addEventListener('pointerenter', () => preloadRoleAssets(role, false), { once: true });
-  btn.addEventListener('click', () => {
-    const targetInput = document.querySelector(`.character-input[value="${role}"]`);
-    if (targetInput && !targetInput.checked) {
-      targetInput.checked = true;
-      targetInput.dispatchEvent(new Event('change', { bubbles: true }));
-    } else {
-      triggerBouncePose(true);
-    }
-  });
+  updatePreviewPanels(getSelectedRole());
 }
 
 if (quotaCycleBtn) {
@@ -509,8 +460,3 @@ if (claudeWindowSwitch && claudeQuotaPreview) {
   });
   claudeWindowSwitch.hidden = false;
 }
-
-const schedulePreload = window.requestIdleCallback || (cb => window.setTimeout(cb, 500));
-schedulePreload(() => {
-  preloadRoleAssets(initialCharacter, true);
-});

@@ -568,7 +568,7 @@ h1,h2,h3 { line-height: 1.3; letter-spacing: -.04em; text-wrap: balance; }
   visibility: hidden;
 }
 .character:has(input:checked) .character-selected { visibility: visible; }
-.sr-only, .character-choice { position: absolute; width: 0.0625rem; height: 0.0625rem; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sr-only { position: absolute; width: 0.0625rem; height: 0.0625rem; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .character-input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .footer-greeting { display: inline-flex; color: var(--accent); font-size: 0.875rem; font-weight: 600; }
 .setup {
@@ -905,12 +905,12 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   transform: translateY(-0.1rem) scale(1.06);
   border-color: var(--choice-accent);
 }
-.roster-btn[aria-pressed="true"] {
+.roster-btn:has(.roster-input:checked) {
   border-color: var(--choice-accent);
   box-shadow: 0 0 0 0.14rem color-mix(in oklab, var(--choice-accent) 26%, transparent), 0 0.25rem 0.6rem -0.1rem #233a5724;
   transform: translateY(-0.0625rem) scale(1.06);
 }
-.roster-btn:focus-visible {
+.roster-btn:has(.roster-input:focus-visible) {
   outline: 0.1875rem solid var(--accent);
   outline-offset: 0.15rem;
 }
@@ -1210,6 +1210,7 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   background: none;
 }
 #panel-examples .claude-quota-stage {
+  grid-template-columns: minmax(0, 1fr);
   min-block-size: 10rem;
   padding-block-end: 1.45rem;
 }
@@ -1408,6 +1409,22 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   font-size: clamp(.6875rem, 3.7cqi, .78rem);
 }
 .claude-quota-card [hidden] { display: none; }
+@container feature-preview (width < 14rem) {
+  .claude-quota-card { inline-size: 100%; }
+  .claude-quota-head { padding-inline: .42rem .22rem; flex-wrap: wrap; white-space: normal; }
+  .claude-quota-plan { white-space: nowrap; }
+  .claude-quota-body { grid-template-columns: minmax(0, 1fr); }
+  .claude-quota-dial { inline-size: 3rem; justify-self: center; }
+  .claude-quota-row { grid-template-columns: .4rem minmax(0, 1fr); }
+  .claude-quota-percent { grid-column: 2; }
+}
+@container preview-grid (width < 38rem) {
+  #panel-examples .claude-quota-stage { aspect-ratio: auto; }
+}
+@container preview-grid (width < 18rem) {
+  #panel-examples > #claude-quota-preview { padding-inline: 4cqi; }
+  #panel-examples .claude-quota-stage { padding-inline: 0; }
+}
 .project-art .home-pet-capture { width: auto; height: 94%; max-width: 96%; object-fit: contain; align-self: center; }
 @media (prefers-color-scheme: dark) {
   .feature-demo { background: radial-gradient(ellipse, #ffffff12, transparent 80%); }
@@ -1490,3 +1507,47 @@ details p { max-width: 50rem; color: var(--muted); font-size: 0.875rem; margin: 
   .compat-part-arrow { color: var(--muted); }
   .compat-app-tile { border-color: #ffffff1f; background: #fff; }
 }
+
+/* AgentPet intro: same cards and palette, clearer actions and keyboard focus. */
+.download-note { margin: .38rem 0 0; color: var(--muted); font-size: .8125rem; line-height: 1.55; }
+.scene-roster { margin-inline: 0; min-inline-size: 0; max-inline-size: 100%; flex-wrap: wrap; }
+.roster-input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.scene-tip, .scene-feedback-text { margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.scene-quote { grid-template-columns: minmax(0, 1fr); }
+.scene-tip, .scene-feedback-slot { inline-size: 100%; }
+.scene-feedback-slot, .scene-feedback-measure { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* All copy shares one cell, so only the tallest naturally wrapped string sets the row height. */
+.scene-feedback-slot {
+  margin-top: .35rem;
+  padding-top: .35rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.scene-feedback-slot:has(.scene-feedback:empty) { border-top-color: transparent; }
+.scene-feedback-slot > *, .scene-feedback-measure > * { grid-area: 1 / 1; min-inline-size: 0; align-self: start; }
+.scene-feedback-measure { visibility: hidden; pointer-events: none; }
+.compat-ticket-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .85rem; }
+.compat-ticket-link, .preview-back a { text-decoration: underline; text-underline-offset: .2em; font-weight: 600; }
+.compat-ticket-link { color: var(--ink); }
+.compat-ticket-part:hover { background: transparent; color: inherit; }
+.compat-ticket-part:hover .compat-part-name { color: inherit; }
+.feature-section-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem .8rem; }
+.demo-badge { margin: 0; padding: .18rem .5rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .75rem; }
+.work-source-explainer { margin-block: -.2rem 0; font-size: .78rem; color: var(--muted); }
+.preview-back { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .3rem .75rem; margin-top: 1.15rem; font-size: .875rem; color: var(--muted); }
+.selected-character { color: var(--ink); font-weight: 600; }
+.requirements-success { margin-top: .45rem; }
+#desktop-preview, #setup-card, #features { scroll-margin-block-start: 1rem; }
+#desktop-preview:focus { outline: .1875rem solid var(--accent); outline-offset: .3rem; }
+img.preview-pending { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-capture, .roster-btn, .compat-ticket, .setup { animation: none !important; transition: none !important; }
+  .hero-capture.is-bouncing, .hero-capture.is-pressing { transform: none !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .compat-ticket-part:hover { background: transparent; color: var(--ink); }
+}
+
+/* Constrain replaced images before a deferred source resolves, even at large text sizes. */
+#panel-examples .feature-demo:has(> img[data-panel]) { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+#panel-examples .feature-demo img[data-panel] { min-inline-size: 0; max-inline-size: 100%; max-block-size: 100%; }
