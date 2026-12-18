@@ -18,11 +18,12 @@
   <meta content="1200" property="og:image:width"/>
   <meta content="630" property="og:image:height"/>
   <meta content="AgentPet Windows 桌宠，小克与工作状态、额度和余额功能介绍" property="og:image:alt"/>
-  <link href="/assets/site.css?v=210-intro-refine1" rel="stylesheet"/>
+  <link href="/assets/site.css?v=210-live-panels" rel="stylesheet"/>
   <meta content="#f8f9f6" media="(prefers-color-scheme: light)" name="theme-color"/>
   <meta content="#131d2a" media="(prefers-color-scheme: dark)" name="theme-color"/>
   <link href="/assets/agentpet-site/favicon-48.png" rel="icon" type="image/png" sizes="48x48"/>
    <noscript><style>.preview-deferred,.scene-actions,.preview-back{display:none!important}</style></noscript>
+ <link rel="preload" as="image" media="(min-width:1024px)" href="/assets/agentpet-site/poses/claude-think.png" fetchpriority="high"/>
  </head>
  <body class="agentpet-page">
   <a class="skip" href="#main">
@@ -79,14 +80,14 @@
      <p class="download-note">完整解压后，双击「启动 AgentPet.bat」。<br/>工作状态联动需可用的 Node.js，推荐 24 LTS。</p>
     </div>
     <div class="pet-scene" id="desktop-preview" tabindex="-1" role="region" aria-labelledby="desktop-preview-title" data-character="claude">
-     <div class="scene-caption"><strong id="desktop-preview-title">桌宠预览</strong><select id="scene-state" aria-label="预览工作状态" hidden>
+     <div class="scene-caption"><strong id="desktop-preview-title">桌宠预览</strong><select id="scene-state" aria-label="预览工作状态" disabled>
       <option value="think">思考中</option><option value="work">工作中</option>
       <option value="confirm" selected>等待确认</option><option value="idle">等待回答</option><option value="happy">任务完成</option>
      </select></div>
      <div class="scene-stage">
-      <div class="state-bubble" hidden>
-       <div class="state-head"><strong></strong><span class="agent-tag"><img alt="" width="14" height="14" src="/assets/claude-code-icon.png"/>Claude Code</span><i aria-hidden="true"></i></div>
-       <p></p>
+      <div class="state-bubble" data-state="confirm">
+       <div class="state-head"><strong>等待确认</strong><span class="agent-tag"><img alt="" width="14" height="14" src="/assets/claude-code-icon.png"/>Claude Code</span><i aria-hidden="true"></i></div>
+       <p>施工蓝图铺好啦，请主人过目拍板～</p>
       </div>
       <button id="scene-retry" class="image-retry" type="button" hidden>重新加载立绘</button>
       <img class="hero-capture" id="hero-pet" fetchpriority="high" alt="小克上方的 Claude Code 气泡显示等待确认" width="1060" height="922" src="/assets/agentpet-site/poses/claude-think.png"/>
@@ -241,9 +242,9 @@
         </div>
        </div>
       </header>
-       <p>多个助手的工作状态合在一个气泡里，点开详情看看当前任务。</p>
-      <div class="feature-demo">
-       <img loading="lazy" class="preview-deferred" id="work-preview-image" decoding="async" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-work.webp"/><noscript><img decoding="async" loading="lazy" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="/assets/agentpet-2.0.0/panels/claude-work.webp"/></noscript>
+       <p>多个助手的工作状态合在一个气泡里，<span class="mobile-clause">点开详情看看当前任务。</span></p>
+      <div class="feature-demo" data-stage="work" id="work-preview-image">
+       <noscript><img decoding="async" loading="lazy" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="/assets/agentpet-2.0.0/panels/claude-work.webp"/></noscript>
       </div>
      </article>
      <article class="feature">
@@ -253,9 +254,9 @@
         <button type="button" class="detail-trigger" id="quota-cycle-btn" hidden>切换到低额度 ↻</button>
        </div>
       </header>
-      <p>查看 5 小时和每周剩余额度，偏低时变色；Pro 仅返回周额度时可显示重置卡张数。</p>
-      <div class="feature-demo">
-       <img loading="lazy" class="preview-deferred" decoding="async" data-panel="quota" alt="Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%" width="1586" height="850" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-quota.webp"/><noscript><img decoding="async" loading="lazy" data-panel="quota" alt="Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%" width="1586" height="850" src="/assets/agentpet-2.0.0/panels/claude-quota.webp"/></noscript>
+      <p>5 小时与每周额度偏低时变色。<span class="mobile-clause">Pro 仅有周额度时显示重置卡张数。</span></p>
+      <div class="feature-demo" data-stage="quota">
+       <noscript><img decoding="async" loading="lazy" data-panel="quota" alt="Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%" width="1586" height="850" src="/assets/agentpet-2.0.0/panels/claude-quota.webp"/></noscript>
       </div>
      </article>
      <article class="feature" id="claude-quota-preview" data-claude-window="dual">
@@ -265,7 +266,7 @@
         <button type="button" class="detail-trigger" id="claude-window-switch" hidden>切换到仅每周 ↻</button>
        </div>
       </header>
-      <p>看剩余额度与重置时间；账号只返回周额度时，改用单环和每周倒计时。</p>
+      <p>看剩余额度与重置时间；<span class="mobile-clause"><span class="wide-description">账号只返回周额度时，改用单环和每周倒计时。</span><span class="phone-description">仅有周额度时，显示单环和重置倒计时。</span></span></p>
       <div class="feature-demo claude-quota-stage">
        <div class="claude-quota-card" role="group" aria-label="Claude 额度看板示例">
         <div class="claude-quota-head">
@@ -289,7 +290,7 @@
            <circle class="claude-ring-track" cx="34" cy="34" r="28" stroke-width="8" />
            <circle class="claude-ring-value" cx="34" cy="34" r="28" stroke-width="8" pathLength="100" stroke-dasharray="79 100" />
           </svg>
-          <img loading="lazy" class="preview-deferred claude-quota-stamp" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/stamps/embossed/claude.png" alt="" width="26" height="26"/><noscript><img class="claude-quota-stamp" src="/assets/agentpet-2.0.0/stamps/embossed/claude.png" alt="" width="26" height="26"/></noscript>
+          <img loading="lazy" class="claude-quota-stamp" src="/assets/agentpet-2.0.0/stamps/embossed/claude.png" alt="" width="26" height="26"/>
          </div>
          <div class="claude-quota-details" data-claude-view="dual">
           <div class="claude-quota-row">
@@ -323,9 +324,9 @@
         <button type="button" class="detail-trigger balance-trigger" aria-expanded="false" aria-controls="balance-details" hidden>查看余额预警说明 ↓</button>
        </div>
       </header>
-      <p>看人民币余额，分清充值与赠金，低于自定阈值时提醒。</p>
-      <div class="feature-demo">
-       <img loading="lazy" class="preview-deferred" decoding="async" data-panel="balance" alt="DeepSeek 余额示例，共 13.25 元，实心段为充值 10 元，斜纹段为赠金 3.25 元" width="1644" height="1003" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-balance.webp"/><noscript><img decoding="async" loading="lazy" data-panel="balance" alt="DeepSeek 余额示例，共 13.25 元，实心段为充值 10 元，斜纹段为赠金 3.25 元" width="1644" height="1003" src="/assets/agentpet-2.0.0/panels/claude-balance.webp"/></noscript>
+      <p>看人民币余额，分清充值与赠金，<span class="mobile-clause">低于自定阈值时提醒。</span></p>
+      <div class="feature-demo" data-stage="balance">
+       <noscript><img decoding="async" loading="lazy" data-panel="balance" alt="DeepSeek 余额示例，共 13.25 元，实心段为充值 10 元，斜纹段为赠金 3.25 元" width="1644" height="1003" src="/assets/agentpet-2.0.0/panels/claude-balance.webp"/></noscript>
       </div>
       <div class="balance-details" id="balance-details" role="region" aria-label="DeepSeek 余额明细说明" hidden>
        <strong>余额明细与预警</strong>
@@ -351,7 +352,7 @@
        ✓
       </span>
       <span class="character-portrait">
-       <img class="preview-deferred" alt="" height="384" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/claude.png" width="384"/><noscript><img alt="" height="384" loading="lazy" src="/assets/claude.png" width="384"/></noscript>
+       <img decoding="async" alt="" height="384" loading="lazy" src="/assets/claude.png" width="384"/>
       </span>
       <strong>
        小克
@@ -366,7 +367,7 @@
        ✓
       </span>
       <span class="character-portrait">
-       <img class="preview-deferred" alt="" height="384" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/dragon.png" width="384"/><noscript><img alt="" height="384" loading="lazy" src="/assets/dragon.png" width="384"/></noscript>
+       <img decoding="async" alt="" height="384" loading="lazy" src="/assets/dragon.png" width="384"/>
       </span>
       <strong>
        白龙
@@ -381,7 +382,7 @@
        ✓
       </span>
       <span class="character-portrait">
-       <img class="preview-deferred" alt="" height="384" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/gemini.png" width="384"/><noscript><img alt="" height="384" loading="lazy" src="/assets/gemini.png" width="384"/></noscript>
+       <img decoding="async" alt="" height="384" loading="lazy" src="/assets/gemini.png" width="384"/>
       </span>
       <strong>
        双子
@@ -396,7 +397,7 @@
        ✓
       </span>
       <span class="character-portrait">
-       <img class="preview-deferred" alt="" height="384" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/deepseek.png" width="384"/><noscript><img alt="" height="384" loading="lazy" src="/assets/deepseek.png" width="384"/></noscript>
+       <img decoding="async" alt="" height="384" loading="lazy" src="/assets/deepseek.png" width="384"/>
       </span>
       <strong>
        大肥鱼
@@ -411,7 +412,7 @@
        ✓
       </span>
       <span class="character-portrait">
-       <img class="preview-deferred" alt="" height="384" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/zcode.png" width="384"/><noscript><img alt="" height="384" loading="lazy" src="/assets/zcode.png" width="384"/></noscript>
+       <img decoding="async" alt="" height="384" loading="lazy" src="/assets/zcode.png" width="384"/>
       </span>
       <strong>
        智谱娘
@@ -540,7 +541,7 @@
     </a>
    </span>
   </footer>
-  <script defer="" src="/assets/pet-preview.js?v=210-intro-refine1">
+  <script defer="" src="/assets/pet-preview.js?v=210-live-panels">
   </script>
  </body>
 </html>

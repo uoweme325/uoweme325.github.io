@@ -1,6 +1,6 @@
 const choiceInputs = [...document.querySelectorAll('.character-input, .roster-input')];
 const stampInputs = document.querySelectorAll('input[name="stamp-style"]');
-const previews = document.querySelectorAll('img[data-panel]');
+const previews = document.querySelectorAll('.feature-demo[data-stage]');
 const heroPet = document.querySelector('#hero-pet');
 const petScene = document.querySelector('.pet-scene');
 const themedSections = document.querySelectorAll('#compat-ticket, #setup-card');
@@ -228,33 +228,8 @@ function getSelectedStampStyle() {
   return checked ? checked.value : 'embossed';
 }
 
-function getPanelSrc(role, panel, stampStyle, quotaState, workMode = 'compact') {
-  const panelRoot = '/assets/agentpet-2.0.0/panels';
-  if (panel === 'work') {
-    const variant = workMode === 'dual' ? 'work-dual' : 'work';
-    const suffix = stampStyle === 'lineart' ? '-lineart' : '';
-    return `${panelRoot}/${role}-${variant}${suffix}.webp`;
-  }
-  if (panel === 'quota') {
-    if (quotaState === 'low') {
-      return `${panelRoot}/${role}-quota-low.webp`;
-    }
-    if (quotaState === 'pro') {
-      const suffix = stampStyle === 'lineart' ? '-lineart' : '';
-      return `${panelRoot}/${role}-quota-pro${suffix}.webp`;
-    }
-    const suffix = stampStyle === 'lineart' ? '-quota-lineart' : '-quota';
-    return `${panelRoot}/${role}${suffix}.webp`;
-  }
-  return `${panelRoot}/${role}-${panel}.webp`;
-}
-
-// A deferred image remembers only its newest requested source until it is near view.
 const desiredMedia = new WeakMap();
 const loadedMedia = new WeakMap();
-const activatedMedia = new WeakSet();
-const lateImages = [...document.querySelectorAll('img[data-preview-src]')];
-
 const statePicker = document.querySelector('#scene-state');
 const stateBubble = document.querySelector('.state-bubble');
 const sceneTip = document.querySelector('.scene-tip');
@@ -280,7 +255,7 @@ for (const [container, index] of [[stateBubble.querySelector('p'), 0], [sceneTip
 let visibleState = 'confirm';
 let requestedState = visibleState;
 let sceneRequest = 0;
-statePicker.hidden = false;
+statePicker.disabled = false;
 statePicker.value = visibleState;
 statePicker.addEventListener('change', () => {
   const next = statePicker.value;
@@ -366,35 +341,8 @@ async function loadLatestImage(img) {
 }
 function setPreviewImage(img, url) {
   desiredMedia.set(img, url);
-  if (!img.hasAttribute('data-preview-src') || activatedMedia.has(img)) loadLatestImage(img);
+  loadLatestImage(img);
 }
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      observer.unobserve(target);
-      activatedMedia.add(target);
-      loadLatestImage(target);
-    }
-  }, { rootMargin: '720px 0px' });
-  for (const img of lateImages) {
-    desiredMedia.set(img, img.dataset.previewSrc);
-    observer.observe(img);
-  }
-} else {
-  for (const img of lateImages) {
-    activatedMedia.add(img);
-    setPreviewImage(img, img.dataset.previewSrc);
-  }
-}
-
-window.addEventListener('load', () => {
-  for (const img of lateImages) {
-    if (!featurePreviews.contains(img)) continue;
-    activatedMedia.add(img);
-    loadLatestImage(img);
-  }
-}, { once: true });
 
 const MIN_PRESS_RELEASE_MS = 145;
 const audioCache = {};
@@ -448,31 +396,57 @@ function playPreviewSound(file) {
   }
 }
 
+
+const workLines = {
+  claude:'已按典籍上的蓝图动笔改代码啦~',
+  dragon:'收起懒腰认真干活中，连尾巴都绷直啦！',
+  gemini:'正沿着星轨全速改代码，比流星还稳哦~',
+  deepseek:'鲸尾轻轻拍打节拍——构建与修改同步推进中~',
+  zcode:'蓝光星芒闪过——构建与改动正有序执行呢！'
+};
+function renderPanel(stage, role, style, quota, mode) {
+  const kind = stage.dataset.stage;
+  let card = stage.querySelector('.live-bubble');
+  if (!card) {
+    card = document.createElement('div');
+    card.className = 'live-bubble live-' + kind;
+    stage.replaceChildren(card);
+  }
+  const stamp = '/assets/agentpet-2.0.0/stamps/' + style + '/' + role + '.png';
+  card.style.setProperty('--seal', 'url("' + stamp + '")');
+  const icon = (file, label='') => `<img src="/assets/${file}.png" alt="${label}" width="15" height="15">`;
+  const head = (brand, name, badge, time) => `<div class="live-head">${icon(brand)}<b>${name}</b>${badge ? '<small>'+badge+'</small>' : ''}<span>${time}</span><i aria-hidden="true">↻</i></div>`;
+  if (kind === 'work') {
+    const dual = mode === 'dual';
+    const agents = dual ? [['claude-code-icon','Claude Code'],['codex-icon','Codex']] :
+      [['claude-code-icon','Claude Code'],['antigravity-icon','Antigravity'],['codex-icon','Codex'],['dsh-official','DSH']];
+    const chips = agents.map(([src,name])=>`<span>${icon(src,dual?'':name)}${dual?name:''}</span>`).join('');
+    card.innerHTML = `<div class="live-head"><b>● 工作中</b>${dual?'<small>· 同时活跃</small>':''}<div class="live-sources">${chips}</div><i aria-hidden="true">⊟</i></div><div class="live-copy">${workLines[role]}</div>`;
+  } else if (kind === 'quota') {
+    const pro = quota === 'pro', low = quota === 'low';
+    const row = (title, reset, value, warning='') => `<div class="live-row"><div><b>${title}</b> ${reset}<div class="live-track" style="--amount:${value}%"></div></div><strong>${warning ? '<small>⚠ '+warning+'</small>':''}${value}<small>%</small></strong></div>`;
+    card.innerHTML = head('codex-icon','Codex 剩余额度',pro?'Pro':'Plus','刚刚更新') +
+      (pro?'<div class="live-row"><div><b>重置卡</b><br>可用张数</div><strong>2<small> 张</small></strong></div>':row('5 小时','2小时15分后重置',low?25:68,low?'偏低':'')) +
+      row('每周','18小时30分后重置',pro?42:low?10:84,low?'紧张':'');
+  } else {
+    card.innerHTML = head('dsh-official','DeepSeek 余额','','05:13 更新') +
+      '<div class="live-funds"><strong>¥ 13.25</strong><b>人民币 CNY · DSH</b><div><em>● 可用</em> 预警线 ¥5.00</div><div class="live-track" style="--amount:75%"></div><div><span>○ 赠金 ¥3.25 (25%)</span>● 充值 ¥10.00 (75%)</div><div><span>点空白处切看板</span>● 余额健康 · 已同步</div></div>';
+  }
+}
+
 function updatePreviewPanels(role) {
   const stampStyle = getSelectedStampStyle();
   const quotaState = featurePreviews.dataset.quotaState;
   const workMode = featurePreviews.dataset.workMode;
-  for (const preview of previews) {
-    setPreviewImage(preview, getPanelSrc(role, preview.dataset.panel, stampStyle, quotaState, workMode));
-    if (preview.dataset.panel === 'work') {
-      preview.alt = workMode === 'dual'
-        ? '工作中，Claude Code 和 Codex 以完整名称显示'
-        : '工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示';
-    }
-    if (preview.dataset.panel === 'quota') {
-      preview.alt = quotaState === 'pro'
-        ? `Codex Pro 重置卡票夹，剩余 2 张，每周剩余 42%`
-        : quotaState === 'low'
-        ? `Codex 低额度票夹示例，5 小时剩余 25% 偏低，每周剩余 10% 紧张`
-        : `Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%（${stampStyle === 'lineart' ? '简笔画' : '正常'}）`;
-    }
+  for (const stage of previews) {
+    renderPanel(stage, role, stampStyle, quotaState, workMode);
   }
   featurePreviews.dataset.character = role;
   featurePreviews.dataset.stampStyle = stampStyle;
   updateSceneStamp();
   if (claudeQuotaStamp) {
     const stampUrl = `/assets/agentpet-2.0.0/stamps/${stampStyle}/${role}.png`;
-    setPreviewImage(claudeQuotaStamp, stampUrl);
+    if (claudeQuotaStamp.getAttribute("src") !== stampUrl || loadedMedia.has(claudeQuotaStamp)) setPreviewImage(claudeQuotaStamp, stampUrl);
   }
   if (quotaCycleBtn) {
     const nextLabel = quotaState === 'normal'
