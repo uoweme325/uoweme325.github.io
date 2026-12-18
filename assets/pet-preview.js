@@ -7,8 +7,6 @@ const initialCharacter = petScene.dataset.character;
 const initialScene = heroPet.getAttribute('src');
 
 const featurePreviews = document.querySelector('.features');
-const compatTicket = document.querySelector('#compat-ticket');
-const setupCard = document.querySelector('#setup-card');
 const choiceLabel = document.querySelector('#selected-character');
 const desktopPreviewLink = document.querySelector('.preview-back a');
 const sceneQuote = document.querySelector('#scene-quote');
@@ -16,7 +14,7 @@ const pokeBtn = document.querySelector('#pet-poke-btn');
 const soundPreviewBtn = document.querySelector('#sound-preview-btn');
 const detailPopover = document.querySelector('#work-detail-popover');
 const detailTrigger = document.querySelector('.detail-trigger[popovertarget="work-detail-popover"]');
-const balancePopover = document.querySelector('#balance-detail-popover');
+const balanceDetails = document.querySelector('#balance-details');
 const balanceTrigger = document.querySelector('.balance-trigger');
 const quotaCycleBtn = document.querySelector('#quota-cycle-btn');
 const workSourceSwitch = document.querySelector('#work-source-switch');
@@ -27,24 +25,162 @@ const claudeQuotaStamp = claudeQuotaPreview?.querySelector('.claude-quota-stamp'
 const detailPopoverBanner = document.querySelector('#detail-popover-banner');
 const detailPopoverBody = document.querySelector('#detail-popover-body');
 
-function bindPopoverFallback(popover, trigger, preferAbove = false) {
-  if (!popover || !trigger || CSS.supports('position-area: top span-left')) return;
-  popover.addEventListener('toggle', event => {
-    if (event.newState !== 'open') return;
-    const rect = trigger.getBoundingClientRect();
-    const { width, height } = popover.getBoundingClientRect();
-    const gap = 8;
-    const above = rect.top - height - gap;
-    const below = rect.bottom + gap;
-    const top = (preferAbove || below + height > window.innerHeight) && above >= gap ? above : below;
-    const left = preferAbove ? rect.right - width : rect.left;
-    popover.style.margin = '0';
-    popover.style.top = `${Math.max(gap, Math.min(top, window.innerHeight - height - gap))}px`;
-    popover.style.left = `${Math.max(gap, Math.min(left, window.innerWidth - width - gap))}px`;
-  });
+function bindWorkPopover(popover, trigger) {
+  if (!popover || !trigger) return;
+  const controls = trigger.closest('.work-preview-actions');
+  const native = typeof popover.showPopover === 'function' && typeof popover.hidePopover === 'function';
+  const hasAnchors = native && CSS.supports('position-area: top span-left');
+  const narrow = window.matchMedia('(max-width: 44em)');
+  const viewport = window.visualViewport;
+  const gutter = 12;
+  const gap = 8;
+  let frame = 0;
+  let usingFallback = !hasAnchors;
+  let listenersOn = false;
+
+  const isOpen = () => native ? popover.matches(':popover-open') : !popover.hidden;
+  const observer = 'ResizeObserver' in window ? new ResizeObserver(reposition) : null;
+
+  function setPosition(name, value) {
+    const prop = '--work-popover-' + name;
+    const px = Math.round(value * 100) / 100 + 'px';
+    if (popover.style.getPropertyValue(prop) !== px) popover.style.setProperty(prop, px);
+  }
+
+  function fits(rect, bounds, row) {
+    return rect.left >= bounds.left + gutter && rect.right <= bounds.right - gutter
+      && rect.top >= bounds.top + gutter && rect.bottom <= bounds.bottom - gutter
+      && (rect.bottom <= row.top - 4 || rect.top >= row.bottom + 4);
+  }
+
+  function place() {
+    frame = 0;
+    if (!isOpen()) return;
+    const left = viewport?.offsetLeft ?? 0;
+    const top = viewport?.offsetTop ?? 0;
+    const width = viewport?.width ?? document.documentElement.clientWidth;
+    const height = viewport?.height ?? window.innerHeight;
+    const bounds = { left, top, right: left + width, bottom: top + height };
+    const row = controls.getBoundingClientRect();
+    if (row.bottom <= top || row.top >= bounds.bottom) {
+      close(false);
+      return;
+    }
+
+    // Use desktop CSS anchors while they keep the panel visible and clear of the controls.
+    // Once needed, hold the positioned fallback until close to avoid switching modes mid-scroll.
+    if (!usingFallback && !narrow.matches && fits(popover.getBoundingClientRect(), bounds, row)) return;
+    usingFallback = true;
+    popover.dataset.positioned = '';
+    setPosition('width', Math.max(1, width - 2 * gutter));
+
+    const button = trigger.getBoundingClientRect();
+    const box = popover.getBoundingClientRect();
+    const fullHeight = popover.scrollHeight + (popover.offsetHeight - popover.clientHeight);
+    const roomAbove = Math.max(0, row.top - gap - (top + gutter));
+    const roomBelow = Math.max(0, bounds.bottom - gutter - (row.bottom + gap));
+    const above = fullHeight <= roomAbove || (fullHeight > roomBelow && roomAbove >= roomBelow);
+    const available = Math.max(1, above ? roomAbove : roomBelow);
+    setPosition('height', available);
+    const panelHeight = popover.getBoundingClientRect().height;
+    const x = narrow.matches ? left + gutter : button.right - box.width;
+    const y = above ? row.top - gap - panelHeight : row.bottom + gap;
+    setPosition('x', Math.max(left + gutter, Math.min(x, bounds.right - gutter - box.width)));
+    setPosition('y', Math.max(top + gutter, Math.min(y, bounds.bottom - gutter - panelHeight)));
+  }
+
+  function reposition() {
+    if (!frame) frame = window.requestAnimationFrame(place);
+  }
+
+  function positionedListeners(add) {
+    if (listenersOn === add) return;
+    listenersOn = add;
+    const method = add ? 'addEventListener' : 'removeEventListener';
+    window[method]('scroll', reposition, true);
+    window[method]('resize', reposition);
+    viewport?.[method]('resize', reposition);
+    viewport?.[method]('scroll', reposition);
+    if (add) {
+      observer?.observe(controls);
+      observer?.observe(popover);
+    } else {
+      observer?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  }
+
+  function sync(open) {
+    trigger.setAttribute('aria-expanded', String(open));
+    positionedListeners(open);
+    if (open) {
+      place();
+    } else {
+      usingFallback = !hasAnchors;
+      delete popover.dataset.positioned;
+      for (const name of ['width', 'height', 'x', 'y']) popover.style.removeProperty('--work-popover-' + name);
+    }
+  }
+
+  function close(returnFocus) {
+    if (!isOpen()) return;
+    if (native) {
+      // A scroll-away close should not move the page back to the trigger.
+      if (!returnFocus && popover.contains(document.activeElement)) document.activeElement.blur();
+      popover.hidePopover();
+    } else {
+      popover.hidden = true;
+      sync(false);
+    }
+    if (returnFocus) trigger.focus({ preventScroll: true });
+  }
+
+  trigger.setAttribute('aria-expanded', 'false');
+  if (native) {
+    popover.addEventListener('beforetoggle', event => {
+      if (event.newState === 'open' && (usingFallback || narrow.matches)) popover.dataset.positioned = '';
+    });
+    popover.addEventListener('toggle', () => sync(isOpen()));
+  } else {
+    popover.hidden = true;
+    popover.removeAttribute('popover');
+    trigger.removeAttribute('popovertarget');
+    popover.dataset.popoverFallback = '';
+    trigger.addEventListener('click', () => {
+      if (isOpen()) close(false);
+      else {
+        popover.hidden = false;
+        sync(true);
+      }
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!popover.contains(event.target) && !trigger.contains(event.target)) close(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      event.preventDefault();
+      close(true);
+    });
+  }
 }
-bindPopoverFallback(detailPopover, detailTrigger, true);
-bindPopoverFallback(balancePopover, balanceTrigger);
+
+bindWorkPopover(detailPopover, detailTrigger);
+if (balanceDetails && balanceTrigger) {
+  function toggleBalance(open) {
+    balanceTrigger.setAttribute('aria-expanded', String(open));
+    balanceTrigger.textContent = open ? '收起余额预警说明 ↑' : '查看余额预警说明 ↓';
+    balanceDetails.hidden = !open;
+  }
+  balanceTrigger.addEventListener('click', () => toggleBalance(balanceDetails.hidden));
+  balanceTrigger.closest('article').addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || balanceDetails.hidden || event.defaultPrevented || detailTrigger?.getAttribute('aria-expanded') === 'true') return;
+    event.preventDefault();
+    toggleBalance(false);
+    balanceTrigger.focus({ preventScroll: true });
+  });
+  balanceTrigger.hidden = false;
+}
 
 const interactiveLight = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -169,6 +305,17 @@ let isPetPressed = false;
 let lastPressAt = 0;
 let releaseTimer = 0;
 let bounceTimer = 0;
+let soundRequest = 0;
+let soundFeedbackTimer = 0;
+
+function cancelSoundFeedback() {
+  ++soundRequest;
+  window.clearTimeout(soundFeedbackTimer);
+  soundFeedbackTimer = 0;
+  if (soundPreviewBtn) delete soundPreviewBtn.dataset.playing;
+  stopPreviewSound('task_complete.wav');
+}
+
 
 function stopPreviewSound(file) {
   const audio = audioCache[file];
@@ -190,17 +337,17 @@ function playPreviewSound(file) {
     }
     let audio = audioCache[file];
     if (!audio) {
-      audio = new Audio(`/assets/agentpet-1.6.4/${file}`);
+      audio = new Audio('/assets/agentpet-1.6.4/' + file);
       audio.volume = 0.65;
       audioCache[file] = audio;
     }
     audio.currentTime = 0;
-    const playPromise = audio.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {});
-    }
+    const playback = audio.play();
+    return playback && typeof playback.then === 'function'
+      ? Promise.resolve(playback).then(() => true, () => false)
+      : Promise.resolve(false);
   } catch {
-    // Ignore autoplay restrictions or missing audio decode support.
+    return Promise.resolve(false);
   }
 }
 
@@ -228,12 +375,6 @@ function updatePreviewPanels(role) {
   if (claudeQuotaStamp) {
     const stampUrl = `/assets/agentpet-2.0.0/stamps/${stampStyle}/${role}.png`;
     setPreviewImage(claudeQuotaStamp, stampUrl);
-  }
-  if (compatTicket) {
-    compatTicket.dataset.character = role;
-  }
-  if (setupCard) {
-    setupCard.dataset.character = role;
   }
   if (quotaCycleBtn) {
     const nextLabel = quotaState === 'normal'
@@ -295,6 +436,7 @@ petScene.addEventListener('pointerleave', () => {
 });
 
 function startPetPress() {
+  cancelSoundFeedback();
   if (releaseTimer) {
     window.clearTimeout(releaseTimer);
     releaseTimer = 0;
@@ -369,12 +511,18 @@ if (pokeBtn) {
 }
 
 if (soundPreviewBtn) {
-  soundPreviewBtn.addEventListener('click', () => {
+  soundPreviewBtn.addEventListener('click', async () => {
+    cancelPetPress();
+    cancelSoundFeedback();
+    const request = soundRequest;
+    setSceneQuote(previewFeedback['sound-pending']);
+    const started = await playPreviewSound('task_complete.wav');
+    if (request !== soundRequest) return; // A newer preview action owns this status slot.
+    setSceneQuote(previewFeedback[started ? 'sound-success' : 'sound-failure']);
+    if (!started) return;
     soundPreviewBtn.dataset.playing = 'true';
-    playPreviewSound('task_complete.wav');
-    setSceneQuote(previewFeedback['sound-success']);
-    window.setTimeout(() => {
-      delete soundPreviewBtn.dataset.playing;
+    soundFeedbackTimer = window.setTimeout(() => {
+      if (request === soundRequest) delete soundPreviewBtn.dataset.playing;
     }, 900);
   });
 }
@@ -388,6 +536,7 @@ function selectRole(role) {
   }
   // One synchronous state commit; no queued transition may later restore an old role.
   if (changed) {
+    cancelSoundFeedback();
     cancelPetPress();
     if (bounceTimer) {
       window.clearTimeout(bounceTimer);

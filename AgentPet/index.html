@@ -18,13 +18,13 @@
   <meta content="1200" property="og:image:width"/>
   <meta content="630" property="og:image:height"/>
   <meta content="AgentPet Windows 桌宠，小克与工作状态、额度和余额功能介绍" property="og:image:alt"/>
-  <link href="/assets/site.css?v=210-quote-slot2" rel="stylesheet"/>
+  <link href="/assets/site.css?v=210-intro-refine1" rel="stylesheet"/>
   <meta content="#f8f9f6" media="(prefers-color-scheme: light)" name="theme-color"/>
   <meta content="#131d2a" media="(prefers-color-scheme: dark)" name="theme-color"/>
   <link href="/assets/agentpet-site/favicon-48.png" rel="icon" type="image/png" sizes="48x48"/>
    <noscript><style>.preview-deferred,.scene-actions,.preview-back{display:none!important}</style></noscript>
  </head>
- <body>
+ <body class="agentpet-page">
   <a class="skip" href="#main">
    跳到正文
   </a>
@@ -82,7 +82,7 @@
      <div class="scene-caption"><strong id="desktop-preview-title">桌宠预览</strong><span>网页仅预览</span></div>
      <img class="hero-capture" id="hero-pet" fetchpriority="high" data-panel="scene" alt="小克上方的 Claude Code 气泡显示等待确认" width="1060" height="922" src="/assets/agentpet-2.0.0/scenes/claude-scene.webp"/>
      <div class="scene-quote">
-      <p class="scene-tip">看到「等待确认」？在 Windows 桌宠上点气泡，就能回到对应助手窗口。</p>
+      <p class="scene-tip">在 Windows 桌宠上点「等待确认」气泡，会尝试回到对应助手窗口。</p>
       <div class="scene-feedback-slot">
        <p id="scene-quote" class="scene-feedback scene-feedback-text" role="status" aria-live="polite" aria-atomic="true"></p>
        <div class="scene-feedback-measure" aria-hidden="true" inert>
@@ -107,7 +107,9 @@
         <span class="scene-feedback-text" data-quote-role="zcode">「黑扣系紧，笔记本翻开，智谱娘全速编码模式启动！」</span>
         <span class="scene-feedback-text" data-quote-role="zcode">「夜深也有大尾巴暖桌角，主人只管安心往前推进吧！」</span>
         <span class="scene-feedback-text" data-quote-status="initial"></span>
-        <span class="scene-feedback-text" data-quote-status="sound-success">已播放任务完成提示音，客户端支持免打扰与隐藏静音。</span>
+        <span class="scene-feedback-text" data-quote-status="sound-pending">正在加载提示音…</span>
+        <span class="scene-feedback-text" data-quote-status="sound-success">已开始播放提示音。</span>
+        <span class="scene-feedback-text" data-quote-status="sound-failure">没能播放提示音，请重试。</span>
        </div>
       </div>
      </div>
@@ -146,9 +148,9 @@
       </fieldset>
      </div>
    </section>
-   <section class="compat-ticket" id="compat-ticket" data-character="claude" aria-label="支持状态联动">
+   <section class="compat-ticket" id="compat-ticket" aria-label="支持状态联动">
     <div class="compat-ticket-head">
-     <strong class="compat-ticket-kicker"><span class="compat-live-dot" aria-hidden="true"></span>支持状态联动</strong>
+     <strong class="compat-ticket-kicker"><span class="compat-marker" aria-hidden="true"></span>支持状态联动</strong>
      <div class="compat-ticket-meta"><span class="compat-ticket-note">多助手同时运行，状态自动合并</span><a class="compat-ticket-link" href="#features">看联动示例 ↓</a></div>
     </div>
     <div class="compat-ticket-row">
@@ -211,16 +213,19 @@
      </div>
     </div>
     <div class="features" id="panel-examples" data-character="claude" data-stamp-style="embossed" data-quota-state="normal" data-work-mode="compact" aria-describedby="demo-note">
-     <article class="feature">
+     <article class="feature feature-work" aria-labelledby="work-preview-title">
+      <header class="work-preview-copy">
+       <h3 id="work-preview-title">工作状态</h3>
+       <p>多个助手的工作状态合在一个气泡里，点开详情看看当前任务。</p>
+      </header>
       <div class="feature-demo">
        <img loading="lazy" class="preview-deferred" id="work-preview-image" decoding="async" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-work.webp"/><noscript><img decoding="async" loading="lazy" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="/assets/agentpet-2.0.0/panels/claude-work.webp"/></noscript>
       </div>
-      <header class="feature-heading">
-       <h3>工作状态</h3>
+      <div class="feature-heading">
        <div class="feature-action work-preview-actions">
         <button type="button" class="detail-trigger" id="work-source-switch" aria-controls="work-preview-image" hidden>查看双来源 ↻</button>
-        <button type="button" class="detail-trigger work-trigger" popovertarget="work-detail-popover">查看任务详情浮窗 ↗</button>
-        <div id="work-detail-popover" popover="auto" class="detail-popover work-popover" role="region" aria-label="任务详情预览">
+        <button type="button" class="detail-trigger work-trigger" popovertarget="work-detail-popover" aria-controls="work-detail-popover">查看任务详情浮窗 ↗</button>
+        <div id="work-detail-popover" popover="auto" class="detail-popover work-popover" tabindex="0" role="region" aria-label="任务详情预览">
          <div class="detail-card-head">
           <strong class="detail-card-title">任务详情</strong>
           <span class="detail-source-pill">Claude Code · 工作中</span>
@@ -231,8 +236,7 @@
          <div class="detail-card-foot" id="work-detail-sources">同源会话：1 个 · 另有 Antigravity、Codex、DSH 同时活跃</div>
         </div>
        </div>
-      </header>
-      <p>多个助手的工作状态合在一个气泡里，点开详情看看当前任务。</p>
+      </div>
      </article>
      <article class="feature">
       <div class="feature-demo">
@@ -310,20 +314,17 @@
       </div>
       <header class="feature-heading">
        <h3>DeepSeek 余额</h3>
-       <div class="feature-action">
-        <button type="button" class="detail-trigger balance-trigger" popovertarget="balance-detail-popover">查看余额预警说明 ↗</button>
-        <div id="balance-detail-popover" popover="auto" class="detail-popover balance-popover" role="region" aria-label="DeepSeek 余额明细说明">
-         <div class="detail-card-head">
-          <strong class="detail-card-title">余额明细与预警</strong>
-          <span class="detail-source-pill">DSH · 人民币</span>
-         </div>
-         <div class="detail-card-banner">实心段：充值余额 · 斜纹段：平台赠金</div>
-         <p class="detail-card-body">客户端会按角色主题配色展示充值与赠金比例；余额低于自定义预警线（默认 ¥5.00）时自动切换醒目告警色。</p>
-         <div class="detail-card-foot">点空白处即可切换工作看板与余额视图</div>
-        </div>
+       <div class="feature-action balance-preview-actions">
+        <button type="button" class="detail-trigger balance-trigger" aria-expanded="false" aria-controls="balance-details" hidden>查看余额预警说明 ↓</button>
        </div>
       </header>
       <p>看人民币余额，分清充值与赠金，低于自定阈值时提醒。</p>
+      <div class="balance-details" id="balance-details" role="region" aria-label="DeepSeek 余额明细说明" hidden>
+       <strong>余额明细与预警</strong>
+       <p>实心段：充值余额 · 斜纹段：平台赠金</p>
+       <p>客户端会按角色主题配色展示充值与赠金比例；余额低于自定义预警线（默认 ¥5.00）时自动切换醒目告警色。</p>
+       <p>在桌宠上点空白处，即可切换工作看板与余额视图。</p>
+      </div>
      </article>
     </div>
    </section>
@@ -417,11 +418,11 @@
      <a href="#desktop-preview">回看桌宠 ↑</a>
     </div>
    </section>
-   <section aria-labelledby="setup" class="setup" id="setup-card" data-character="claude">
+   <section aria-labelledby="setup" class="setup" id="setup-card">
     <div class="setup-head">
      <h2 id="setup">三步，来到你的桌面。</h2>
      <a class="btn btn-compact" href="https://github.com/uoweme325/AgentPet/releases/download/v2.1.0/AgentPet_v2.1.0.zip">
-      下载 Windows 便携版
+      <span class="setup-download-label">下载 <span class="keep">Windows</span> 便携版</span>
       <span aria-hidden="true">↓</span>
      </a>
     </div>
@@ -451,9 +452,12 @@
       </p>
      </li>
     </ol>
-    <p class="requirements">
-     工作状态联动需 Node.js，推荐 24 LTS；使用 22 LTS 时，须为 22.15.0 或更新的 22.x。读取 DSH 的 .zstd 压缩会话日志需要 Zstandard 支持。DeepSeek 余额需要本机运行并配置 DeepSeek Harness；Claude 订阅额度需要登录本机 Claude Code。
-    </p>
+    <dl class="requirements setup-requirements">
+     <div><dt>状态联动 · 必需</dt><dd>Node.js 推荐 24 LTS；如使用 22 LTS，须为 22.15.0 或更新的 22.x。</dd></div>
+     <div><dt>DSH 压缩日志</dt><dd>读取 <code>.zstd</code> 会话日志时需要 Zstandard 支持。</dd></div>
+     <div><dt>DeepSeek 余额</dt><dd>需要本机运行并配置 DeepSeek Harness。</dd></div>
+     <div><dt>Claude 订阅额度</dt><dd>需要登录本机 Claude Code。</dd></div>
+    </dl>
     <p class="requirements requirements-success"><strong>怎么确认连上了？</strong>让已支持的助手跑一个任务，看到气泡出现对应助手的名称或图标与工作状态，就说明状态联动已生效。</p>
    </section>
    <section aria-labelledby="help" class="section">
@@ -472,7 +476,7 @@
     </details>
     <details>
      <summary>已有旧版，怎么升级？</summary>
-     <p>先从系统托盘退出桌宠，再备份旧目录和设置。将新版完整解压到另一个目录，按发布说明迁移需要的设置后启动。确认正常后再处理旧目录。</p>
+     <p>先从系统托盘退出桌宠，备份旧目录和个人配置。再将新版完整解压，覆盖到原安装目录，重新启动并确认设置正常。 <a class="text-link upgrade-guide-link" href="https://github.com/uoweme325/AgentPet/blob/v2.1.0/README.md#L32-L43">查看升级说明 ↗</a></p>
     </details>
     <details>
      <summary>
@@ -528,7 +532,7 @@
     </a>
    </span>
   </footer>
-  <script defer="" src="/assets/pet-preview.js?v=210-quote-slot2">
+  <script defer="" src="/assets/pet-preview.js?v=210-intro-refine1">
   </script>
  </body>
 </html>
