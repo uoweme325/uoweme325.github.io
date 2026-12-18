@@ -79,8 +79,18 @@
      <p class="download-note">完整解压后，双击「启动 AgentPet.bat」。<br/>工作状态联动需可用的 Node.js，推荐 24 LTS。</p>
     </div>
     <div class="pet-scene" id="desktop-preview" tabindex="-1" role="region" aria-labelledby="desktop-preview-title" data-character="claude">
-     <div class="scene-caption"><strong id="desktop-preview-title">桌宠预览</strong><span>网页仅预览</span></div>
-     <img class="hero-capture" id="hero-pet" fetchpriority="high" data-panel="scene" alt="小克上方的 Claude Code 气泡显示等待确认" width="1060" height="922" src="/assets/agentpet-2.0.0/scenes/claude-scene.webp"/>
+     <div class="scene-caption"><strong id="desktop-preview-title">桌宠预览</strong><select id="scene-state" aria-label="预览工作状态" hidden>
+      <option value="think">思考中</option><option value="work">工作中</option>
+      <option value="confirm" selected>等待确认</option><option value="idle">等待回答</option><option value="happy">任务完成</option>
+     </select></div>
+     <div class="scene-stage">
+      <div class="state-bubble" hidden>
+       <div class="state-head"><strong></strong><span class="agent-tag"><img alt="" width="14" height="14" src="/assets/claude-code-icon.png"/>Claude Code</span><i aria-hidden="true"></i></div>
+       <p></p>
+      </div>
+      <button id="scene-retry" class="image-retry" type="button" hidden>重新加载立绘</button>
+      <img class="hero-capture" id="hero-pet" fetchpriority="high" alt="小克上方的 Claude Code 气泡显示等待确认" width="1060" height="922" src="/assets/agentpet-site/poses/claude-think.png"/>
+     </div>
      <div class="scene-quote">
       <p class="scene-tip">在 Windows 桌宠上点「等待确认」气泡，会尝试回到对应助手窗口。</p>
       <div class="scene-feedback-slot">
@@ -214,14 +224,8 @@
     </div>
     <div class="features" id="panel-examples" data-character="claude" data-stamp-style="embossed" data-quota-state="normal" data-work-mode="compact" aria-describedby="demo-note">
      <article class="feature feature-work" aria-labelledby="work-preview-title">
-      <header class="work-preview-copy">
+      <header class="feature-heading">
        <h3 id="work-preview-title">工作状态</h3>
-       <p>多个助手的工作状态合在一个气泡里，点开详情看看当前任务。</p>
-      </header>
-      <div class="feature-demo">
-       <img loading="lazy" class="preview-deferred" id="work-preview-image" decoding="async" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-work.webp"/><noscript><img decoding="async" loading="lazy" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="/assets/agentpet-2.0.0/panels/claude-work.webp"/></noscript>
-      </div>
-      <div class="feature-heading">
        <div class="feature-action work-preview-actions">
         <button type="button" class="detail-trigger" id="work-source-switch" aria-controls="work-preview-image" hidden>查看双来源 ↻</button>
         <button type="button" class="detail-trigger work-trigger" popovertarget="work-detail-popover" aria-controls="work-detail-popover">查看任务详情浮窗 ↗</button>
@@ -236,12 +240,13 @@
          <div class="detail-card-foot" id="work-detail-sources">同源会话：1 个 · 另有 Antigravity、Codex、DSH 同时活跃</div>
         </div>
        </div>
+      </header>
+       <p>多个助手的工作状态合在一个气泡里，点开详情看看当前任务。</p>
+      <div class="feature-demo">
+       <img loading="lazy" class="preview-deferred" id="work-preview-image" decoding="async" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-work.webp"/><noscript><img decoding="async" loading="lazy" data-panel="work" alt="工作中，Claude Code、Antigravity、Codex 和 DSH 以一行图标显示" width="1586" height="677" src="/assets/agentpet-2.0.0/panels/claude-work.webp"/></noscript>
       </div>
      </article>
      <article class="feature">
-      <div class="feature-demo">
-       <img loading="lazy" class="preview-deferred" decoding="async" data-panel="quota" alt="Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%" width="1586" height="850" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-quota.webp"/><noscript><img decoding="async" loading="lazy" data-panel="quota" alt="Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%" width="1586" height="850" src="/assets/agentpet-2.0.0/panels/claude-quota.webp"/></noscript>
-      </div>
       <header class="feature-heading">
        <h3>Codex 剩余额度</h3>
        <div class="feature-action">
@@ -249,8 +254,18 @@
        </div>
       </header>
       <p>查看 5 小时和每周剩余额度，偏低时变色；Pro 仅返回周额度时可显示重置卡张数。</p>
+      <div class="feature-demo">
+       <img loading="lazy" class="preview-deferred" decoding="async" data-panel="quota" alt="Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%" width="1586" height="850" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-quota.webp"/><noscript><img decoding="async" loading="lazy" data-panel="quota" alt="Codex 额度票夹示例，5 小时剩余 68%，每周剩余 84%" width="1586" height="850" src="/assets/agentpet-2.0.0/panels/claude-quota.webp"/></noscript>
+      </div>
      </article>
      <article class="feature" id="claude-quota-preview" data-claude-window="dual">
+      <header class="feature-heading">
+       <h3>Claude 剩余额度</h3>
+       <div class="feature-action">
+        <button type="button" class="detail-trigger" id="claude-window-switch" hidden>切换到仅每周 ↻</button>
+       </div>
+      </header>
+      <p>看剩余额度与重置时间；账号只返回周额度时，改用单环和每周倒计时。</p>
       <div class="feature-demo claude-quota-stage">
        <div class="claude-quota-card" role="group" aria-label="Claude 额度看板示例">
         <div class="claude-quota-head">
@@ -300,18 +315,8 @@
         </div>
        </div>
       </div>
-      <header class="feature-heading">
-       <h3>Claude 剩余额度</h3>
-       <div class="feature-action">
-        <button type="button" class="detail-trigger" id="claude-window-switch" hidden>切换到仅每周 ↻</button>
-       </div>
-      </header>
-      <p>看剩余额度与重置时间；账号只返回周额度时，改用单环和每周倒计时。</p>
      </article>
      <article class="feature">
-      <div class="feature-demo">
-       <img loading="lazy" class="preview-deferred" decoding="async" data-panel="balance" alt="DeepSeek 余额示例，共 13.25 元，实心段为充值 10 元，斜纹段为赠金 3.25 元" width="1644" height="1003" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-balance.webp"/><noscript><img decoding="async" loading="lazy" data-panel="balance" alt="DeepSeek 余额示例，共 13.25 元，实心段为充值 10 元，斜纹段为赠金 3.25 元" width="1644" height="1003" src="/assets/agentpet-2.0.0/panels/claude-balance.webp"/></noscript>
-      </div>
       <header class="feature-heading">
        <h3>DeepSeek 余额</h3>
        <div class="feature-action balance-preview-actions">
@@ -319,6 +324,9 @@
        </div>
       </header>
       <p>看人民币余额，分清充值与赠金，低于自定阈值时提醒。</p>
+      <div class="feature-demo">
+       <img loading="lazy" class="preview-deferred" decoding="async" data-panel="balance" alt="DeepSeek 余额示例，共 13.25 元，实心段为充值 10 元，斜纹段为赠金 3.25 元" width="1644" height="1003" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-preview-src="/assets/agentpet-2.0.0/panels/claude-balance.webp"/><noscript><img decoding="async" loading="lazy" data-panel="balance" alt="DeepSeek 余额示例，共 13.25 元，实心段为充值 10 元，斜纹段为赠金 3.25 元" width="1644" height="1003" src="/assets/agentpet-2.0.0/panels/claude-balance.webp"/></noscript>
+      </div>
       <div class="balance-details" id="balance-details" role="region" aria-label="DeepSeek 余额明细说明" hidden>
        <strong>余额明细与预警</strong>
        <p>实心段：充值余额 · 斜纹段：平台赠金</p>

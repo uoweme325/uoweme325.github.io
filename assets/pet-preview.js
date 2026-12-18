@@ -3,8 +3,8 @@ const stampInputs = document.querySelectorAll('input[name="stamp-style"]');
 const previews = document.querySelectorAll('img[data-panel]');
 const heroPet = document.querySelector('#hero-pet');
 const petScene = document.querySelector('.pet-scene');
+const themedSections = document.querySelectorAll('#compat-ticket, #setup-card');
 const initialCharacter = petScene.dataset.character;
-const initialScene = heroPet.getAttribute('src');
 
 const featurePreviews = document.querySelector('.features');
 const choiceLabel = document.querySelector('#selected-character');
@@ -229,11 +229,6 @@ function getSelectedStampStyle() {
 }
 
 function getPanelSrc(role, panel, stampStyle, quotaState, workMode = 'compact') {
-  if (panel === 'scene') {
-    return role === initialCharacter
-      ? initialScene
-      : `/assets/agentpet-2.0.0/scenes/${role}-scene.webp`;
-  }
   const panelRoot = '/assets/agentpet-2.0.0/panels';
   if (panel === 'work') {
     const variant = workMode === 'dual' ? 'work-dual' : 'work';
@@ -260,21 +255,115 @@ const loadedMedia = new WeakMap();
 const activatedMedia = new WeakSet();
 const lateImages = [...document.querySelectorAll('img[data-preview-src]')];
 
-function loadLatestImage(img) {
-  const url = desiredMedia.get(img);
-  if (!url || loadedMedia.get(img)?.url === url || img.getAttribute('src') === url) return;
-  const request = { url };
-  loadedMedia.set(img, request);
-  img.classList.add('preview-pending');
-  // Once explicitly in range, avoid leaving its decode waiting on a second lazy trigger.
-  img.loading = 'eager';
-  img.src = url;
-  const reveal = () => {
-    if (loadedMedia.get(img) === request) img.classList.remove('preview-pending');
-  };
-  img.decode().then(reveal, reveal);
+const statePicker = document.querySelector('#scene-state');
+const stateBubble = document.querySelector('.state-bubble');
+const sceneTip = document.querySelector('.scene-tip');
+const sceneRetry = document.querySelector('#scene-retry');
+const states = {
+  think: ['正在梳理需求，想想从哪里入手。', '助手正在分析任务，暂时不用操作。'],
+  work: ['正在修改代码，稍等一下哦。', '工作时可以从气泡查看当前任务的详情。'],
+  confirm: ['施工蓝图铺好啦，请主人过目拍板～', sceneTip.textContent],
+  idle: ['要保留原来的配色吗？', '助手正在等你回答。点击桌宠气泡可尝试回到对应窗口。'],
+  happy: ['代码改好啦，来看看效果吧！', '任务完成时，桌宠会显示完成提示。']
+};
+// Stack all strings in the same grid cell so their longest wrap reserves the space.
+for (const [container, index] of [[stateBubble.querySelector('p'), 0], [sceneTip, 1]]) {
+  container.replaceChildren();
+  for (const [key, copy] of Object.entries(states)) {
+    const line = document.createElement('span');
+    line.dataset.forState = key;
+    line.style.visibility = key === 'confirm' ? 'visible' : 'hidden';
+    line.textContent = copy[index];
+    container.append(line);
+  }
+}
+let visibleState = 'confirm';
+let requestedState = visibleState;
+let sceneRequest = 0;
+statePicker.hidden = false;
+statePicker.value = visibleState;
+statePicker.addEventListener('change', () => {
+  const next = statePicker.value;
+  statePicker.value = visibleState;
+  requestScene(next);
+});
+sceneRetry.onclick = () => requestScene(requestedState);
+
+async function requestScene(state) {
+  requestedState = state;
+  const id = ++sceneRequest;
+  const role = getSelectedRole();
+  const pose = state === 'confirm' ? 'think' : state;
+  const url = `/assets/agentpet-site/poses/${role}-${pose}.png`;
+  sceneRetry.hidden = true;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const next = new Image();
+    next.src = url;
+    try {
+      await next.decode();
+    } catch {
+      if (id !== sceneRequest) return;
+      if (attempt) {
+        sceneRetry.hidden = false;
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 600));
+      if (id !== sceneRequest) return;
+      continue;
+    }
+    if (id !== sceneRequest) return;
+    visibleState = state;
+    statePicker.value = state;
+    heroPet.src = url;
+    const label = statePicker.selectedOptions[0].textContent;
+    heroPet.alt = roleNames[role] + ' · ' + label;
+    stateBubble.hidden = false;
+    stateBubble.dataset.state = state;
+    stateBubble.querySelector('strong').textContent = label;
+    for (const line of petScene.querySelectorAll('[data-for-state]')) {
+      line.style.visibility = line.dataset.forState === state ? 'visible' : 'hidden';
+    }
+    updateSceneStamp();
+    return;
+  }
 }
 
+function updateSceneStamp() {
+  const style = getSelectedStampStyle();
+  stateBubble.style.setProperty('--stamp', `url("/assets/agentpet-2.0.0/stamps/${style}/${getSelectedRole()}.png")`);
+}
+
+async function loadLatestImage(img) {
+  const url = desiredMedia.get(img);
+  if (!url || loadedMedia.get(img)?.url === url) return;
+  const request = { url };
+  loadedMedia.set(img, request);
+  img.classList.toggle('preview-pending', img.src.startsWith('data:'));
+  img.parentElement.querySelector('.image-retry')?.remove();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const next = new Image();
+      next.src = url;
+      await next.decode();
+      if (loadedMedia.get(img) !== request) return;
+      img.loading = 'eager';
+      img.src = url;
+      img.classList.remove('preview-pending');
+      return;
+    } catch {
+      if (loadedMedia.get(img) !== request) return;
+      if (!attempt) await new Promise(resolve => setTimeout(resolve, 600));
+      if (loadedMedia.get(img) !== request) return;
+    }
+  }
+  loadedMedia.delete(img);
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'image-retry';
+  retry.textContent = '重新加载';
+  retry.onclick = () => loadLatestImage(img);
+  img.after(retry);
+}
 function setPreviewImage(img, url) {
   desiredMedia.set(img, url);
   if (!img.hasAttribute('data-preview-src') || activatedMedia.has(img)) loadLatestImage(img);
@@ -287,7 +376,7 @@ if ('IntersectionObserver' in window) {
       activatedMedia.add(target);
       loadLatestImage(target);
     }
-  }, { rootMargin: '120px 0px' });
+  }, { rootMargin: '720px 0px' });
   for (const img of lateImages) {
     desiredMedia.set(img, img.dataset.previewSrc);
     observer.observe(img);
@@ -298,6 +387,14 @@ if ('IntersectionObserver' in window) {
     setPreviewImage(img, img.dataset.previewSrc);
   }
 }
+
+window.addEventListener('load', () => {
+  for (const img of lateImages) {
+    if (!featurePreviews.contains(img)) continue;
+    activatedMedia.add(img);
+    loadLatestImage(img);
+  }
+}, { once: true });
 
 const MIN_PRESS_RELEASE_MS = 145;
 const audioCache = {};
@@ -372,6 +469,7 @@ function updatePreviewPanels(role) {
   }
   featurePreviews.dataset.character = role;
   featurePreviews.dataset.stampStyle = stampStyle;
+  updateSceneStamp();
   if (claudeQuotaStamp) {
     const stampUrl = `/assets/agentpet-2.0.0/stamps/${stampStyle}/${role}.png`;
     setPreviewImage(claudeQuotaStamp, stampUrl);
@@ -546,8 +644,9 @@ function selectRole(role) {
     setSceneQuote(previewFeedback.initial);
   }
   const name = roleNames[role];
-  heroPet.alt = name + '上方的 Claude Code 气泡显示等待确认';
   petScene.dataset.character = role;
+  requestScene(requestedState);
+  for (const section of themedSections) section.dataset.character = role;
   if (choiceLabel && choiceLabel.textContent !== '已选：' + name) choiceLabel.textContent = '已选：' + name;
   updatePreviewPanels(role);
 }
@@ -608,4 +707,15 @@ if (claudeWindowSwitch && claudeQuotaPreview) {
     claudeWindowSwitch.textContent = weekly ? '切换到双环 ↻' : '切换到仅每周 ↻';
   });
   claudeWindowSwitch.hidden = false;
+}
+
+for (const card of document.querySelectorAll('.character[data-character]')) {
+  card.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' || card.querySelector('.happy-pose')) return;
+    const pose = new Image();
+    pose.alt = '';
+    pose.className = 'happy-pose';
+    pose.src = '/assets/agentpet-site/poses/' + card.dataset.character + '-happy.png';
+    pose.onload = () => card.querySelector('.character-portrait').append(pose);
+  });
 }
